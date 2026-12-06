@@ -34,14 +34,38 @@ public static class Program
     private static Command CreateServeCommand()
     {
         var projectOption = new Option<string?>("--project") { Description = "Project name or path to activate" };
-        var command = new Command("serve") { Description = "Start the MCP server over stdio" };
+        var transportOption = new Option<string?>("--transport")
+        {
+            Description = "Transport: stdio (default) or streamable-http",
+            DefaultValueFactory = _ => "stdio"
+        };
+        var portOption = new Option<int>("--port")
+        {
+            Description = "Port for the streamable-http transport (default 9122)",
+            DefaultValueFactory = _ => 9122
+        };
+        var command = new Command("serve") { Description = "Start the MCP server (stdio by default, or streamable HTTP)" };
         command.Add(projectOption);
+        command.Add(transportOption);
+        command.Add(portOption);
 
         command.SetAction(async (ParseResult parseResult, CancellationToken ct) =>
         {
             string? project = parseResult.GetValue(projectOption);
-            var mcpArgs = project is not null ? new[] { "--project", project } : Array.Empty<string>();
-            await Serena.Mcp.Program.Main(mcpArgs);
+            string transport = parseResult.GetValue(transportOption) ?? "stdio";
+            int port = parseResult.GetValue(portOption);
+
+            var mcpArgs = new List<string>();
+            if (project is not null)
+            {
+                mcpArgs.Add("--project");
+                mcpArgs.Add(project);
+            }
+            mcpArgs.Add("--transport");
+            mcpArgs.Add(transport);
+            mcpArgs.Add("--port");
+            mcpArgs.Add(port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            await Serena.Mcp.Program.Main([.. mcpArgs]);
         });
 
         return command;

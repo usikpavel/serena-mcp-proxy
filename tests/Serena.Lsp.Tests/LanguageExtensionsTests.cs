@@ -18,6 +18,7 @@ public sealed class LanguageExtensionsTests
     [Theory]
     [InlineData(".cs", Language.CSharp)]
     [InlineData("cs", Language.CSharp)]
+    [InlineData(".razor", Language.CSharp)]
     [InlineData(".ts", Language.TypeScript)]
     [InlineData(".py", Language.Python)]
     public void FromFileExtension_ReturnsKnownLanguage_ForRecognizedExtensions(string extension, Language expected)

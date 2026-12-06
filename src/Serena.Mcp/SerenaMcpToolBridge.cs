@@ -70,6 +70,31 @@ internal sealed class SerenaMcpServerTool : McpServerTool
             }
         }
 
+        // Строгая проверка аргументов: неизвестное имя - ошибка, а не молчаливое игнорирование.
+        // Клиент присылал context_lines_leading вместо context_lines_before и получал результат без контекста (задача 206).
+        var unknown = arguments.Keys
+            .Where(name => !_tool.Parameters.Any(parameter =>
+                string.Equals(parameter.Name, name, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+
+        if (unknown.Count > 0)
+        {
+            string unknownText = string.Join(", ", unknown.Select(name => $"'{name}'"));
+            string knownText = string.Join(", ", _tool.Parameters.Select(parameter => parameter.Name));
+            _logger.LogWarning("Tool {Tool}: unknown parameter(s) {Names}", _tool.Name, string.Join(", ", unknown));
+            return new CallToolResult
+            {
+                Content =
+                [
+                    new TextContentBlock
+                    {
+                        Text = $"Error: unknown parameter(s) {unknownText}. Known: {knownText}.",
+                    },
+                ],
+                IsError = true,
+            };
+        }
+
         // Apply per-tool timeout from env var (default 90s, under most MCP client caps).
         TimeSpan timeout = GetToolTimeout();
         using var timeoutCts = new CancellationTokenSource(timeout);

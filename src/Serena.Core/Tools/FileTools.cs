@@ -118,7 +118,7 @@ public sealed class ListDirTool : ToolBase
     protected override IReadOnlyList<ToolParameter> ExtractParameters() =>
     [
         new("relative_path", "The relative path to the directory to list; pass '.' for project root.", typeof(string), Required: true),
-        new("recursive", "Whether to scan subdirectories recursively.", typeof(bool), Required: true),
+        new("recursive", "Whether to scan subdirectories recursively.", typeof(bool), Required: false, DefaultValue: false),
         new("skip_ignored_files", "Whether to skip .gitignore'd files. Defaults to true when recursive=true (to skip bin/obj/etc), false when recursive=false.", typeof(bool), Required: false, DefaultValue: false),
         new("max_answer_chars", "Max characters for the result. -1 for default.", typeof(int), Required: false, DefaultValue: -1),
     ];
@@ -166,7 +166,7 @@ public sealed class FindFileTool : ToolBase
     protected override IReadOnlyList<ToolParameter> ExtractParameters() =>
     [
         new("file_mask", "The filename or file mask (using * or ?) to search for.", typeof(string), Required: true),
-        new("relative_path", "The relative path to the directory to search in; pass '.' for project root.", typeof(string), Required: true),
+        new("relative_path", "The relative path to the directory to search in; pass '.' for project root.", typeof(string), Required: false, DefaultValue: "."),
     ];
 
     protected override Task<string> ApplyAsync(IReadOnlyDictionary<string, object?> arguments, CancellationToken ct)

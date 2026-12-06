@@ -3,6 +3,7 @@
 
 using Microsoft.Extensions.Logging;
 using Serena.Lsp;
+using System.Text.Json;
 
 namespace Serena.Core.Tools;
 
@@ -98,7 +99,7 @@ public sealed class ReplaceContentTool : ToolBase
         new("relative_path", "The relative path to the file.", typeof(string), Required: true),
         new("needle", "The string or regex pattern to search for.", typeof(string), Required: true),
         new("repl", "The replacement string.", typeof(string), Required: true),
-        new("mode", "Either 'literal' or 'regex'.", typeof(string), Required: true),
+        new("mode", "Either 'literal' or 'regex'.", typeof(string), Required: false, DefaultValue: "literal"),
         new("allow_multiple_occurrences", "Whether to allow replacing multiple occurrences.", typeof(bool), Required: false, DefaultValue: false),
         new("context_lines", "Lines of context to echo around the first replacement, numbered from one. 0 (default) echoes nothing.", typeof(int), Required: false, DefaultValue: 0),
         new("report_diagnostics", "Append the language server's diagnostics for the file when the server is running and Ready or Partial. Never starts a server.", typeof(bool), Required: false, DefaultValue: false),
@@ -154,7 +155,8 @@ public sealed class RenameSymbolTool : ToolBase
         "Renames the symbol with the given name_path to new_name throughout the entire codebase. " +
         "PERFORMANCE: ALWAYS requires Roslyn (full symbol graph). Returns a warming status until " +
         "get_language_server_status reports Ready. Call warm_language_server after set_active_solution " +
-        "and wait for Ready before invoking this tool. Rename is blocked when the workspace is Partial.";
+        "and wait for Ready before invoking this tool. When the workspace is Partial (a project failed " +
+        "to load), the rename still runs and the answer is marked completeness: not_guaranteed.";
 
     protected override IReadOnlyList<ToolParameter> ExtractParameters() =>
     [
@@ -169,22 +171,19 @@ public sealed class RenameSymbolTool : ToolBase
         string relativePath = GetRequired<string>(arguments, "relative_path");
         string newName = GetRequired<string>(arguments, "new_name");
 
+        // A partially loaded workspace is not a reason to refuse the rename: Roslyn still returns a
+        // complete workspace edit for the projects it did load. Run it and mark the answer as
+        // incomplete rather than blocking it (decision for task 180.15).
         var state = Context.Agent.GetLanguageServerReadyState(Language.CSharp);
-        if (state.State == WorkspaceReadyState.Partial)
-        {
-            return ToJson(new
-            {
-                error = "language_server_partial",
-                message = "Rename was not performed because the Roslyn workspace is only partially loaded.",
-                workspace_warning_count = state.Warnings?.Count ?? 0,
-                workspace_warning_samples = FindReferencingSymbolsTool.SummarizeWorkspaceWarnings(state.Warnings),
-                status_hint = "Call get_language_server_status for the complete bounded warning list.",
-                advice = "Resolve project-load warnings or select a smaller valid solution, then wait for Ready."
-            });
-        }
 
         var editor = await RequireCodeEditorAsync(relativePath, ct);
-        return await editor.RenameSymbolAsync(namePath, relativePath, newName, ct);
+        string result = await editor.RenameSymbolAsync(namePath, relativePath, newName, ct);
+
+        return state.State == WorkspaceReadyState.Partial
+            ? PartialWorkspaceResult.Format(result, state.Warnings,
+                "The rename was applied, but the workspace is only partially loaded: references inside " +
+                "projects that failed to load may have been missed. Verify them manually.")
+            : result;
     }
 }
 
@@ -194,8 +193,10 @@ public sealed class SafeDeleteSymbolTool : ToolBase
     public SafeDeleteSymbolTool(IToolContext context) : base(context) { }
 
     public override string Description =>
-        "Deletes the symbol only when a complete Roslyn workspace proves there are no references; " +
-        "otherwise returns references. Requires Ready and is blocked when the workspace is Partial.";
+        "Deletes the symbol only when the loaded Roslyn workspace proves there are no references; " +
+        "otherwise returns references. When the workspace is Partial (a project failed to load), the " +
+        "reference check still runs but the answer is marked completeness: not_guaranteed, because the " +
+        "symbol may still be referenced in a project that failed to load.";
 
     protected override IReadOnlyList<ToolParameter> ExtractParameters() =>
     [
@@ -208,21 +209,40 @@ public sealed class SafeDeleteSymbolTool : ToolBase
         string namePathPattern = GetRequired<string>(arguments, "name_path_pattern");
         string relativePath = GetRequired<string>(arguments, "relative_path");
 
+        // "No references" is proven only within the projects Roslyn actually loaded. Rather than
+        // blocking the delete on a Partial workspace, run it and mark the answer as incomplete:
+        // the symbol may still be referenced in a project that failed to load (task 180.15).
         var state = Context.Agent.GetLanguageServerReadyState(Language.CSharp);
-        if (state.State == WorkspaceReadyState.Partial)
-        {
-            return ToJson(new
-            {
-                error = "language_server_partial",
-                message = "Safe delete was not performed because an incomplete workspace cannot prove that references are absent.",
-                workspace_warning_count = state.Warnings?.Count ?? 0,
-                workspace_warning_samples = FindReferencingSymbolsTool.SummarizeWorkspaceWarnings(state.Warnings),
-                status_hint = "Call get_language_server_status for the complete bounded warning list.",
-                advice = "Resolve project-load warnings or select a smaller valid solution, then wait for Ready."
-            });
-        }
 
         var editor = await RequireCodeEditorAsync(relativePath, ct);
-        return await editor.SafeDeleteSymbolAsync(namePathPattern, relativePath, ct);
+        string result = await editor.SafeDeleteSymbolAsync(namePathPattern, relativePath, ct);
+
+        return state.State == WorkspaceReadyState.Partial
+            ? PartialWorkspaceResult.Format(result, state.Warnings,
+                "The workspace is only partially loaded: 'no references' was proven only within the " +
+                "projects Roslyn loaded, so the symbol may still be referenced in a project that failed to load.")
+            : result;
     }
+}
+
+/// <summary>
+/// Builds the response for an edit tool that was allowed to run on a partially loaded
+/// workspace. The edit may have succeeded, but the answer must not read as complete:
+/// Roslyn failed to load some projects, so a renamed reference or a "no references"
+/// verdict may be missing files. Mirrors the Partial shape used by
+/// <see cref="FindReferencingSymbolsTool"/> so agents get one consistent signal.
+/// </summary>
+internal static class PartialWorkspaceResult
+{
+    public static string Format(string result, IReadOnlyList<string>? warnings, string incompletenessNote) =>
+        JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["workspace_state"] = "Partial",
+            ["completeness"] = "not_guaranteed",
+            ["note"] = incompletenessNote,
+            ["workspace_warning_count"] = warnings?.Count ?? 0,
+            ["workspace_warning_samples"] = FindReferencingSymbolsTool.SummarizeWorkspaceWarnings(warnings),
+            ["status_hint"] = "Call get_language_server_status for the complete bounded warning list.",
+            ["result"] = result,
+        });
 }

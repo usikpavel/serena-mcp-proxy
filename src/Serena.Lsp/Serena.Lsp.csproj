@@ -15,6 +15,10 @@
 
   <ItemGroup>
     <PackageReference Include="StreamJsonRpc" Version="2.*" />
+    <!-- StreamJsonRpc 2.* резолвится в 2.26.150 и требует MessagePack >= 2.5.307 (в 2.5.302 была
+         уязвимость GHSA-qhrr-8q5h-9q3h: вложенные массивы переполняют лимит буфера). Держим явную
+         ссылку на актуальную 2.5.x: иначе даунгрейд относительно транзитивной — NU1605 (warnings-as-errors). -->
+    <PackageReference Include="MessagePack" Version="2.5.307" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0-preview.*" />
     <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" Version="10.0.0-preview.*" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10" />

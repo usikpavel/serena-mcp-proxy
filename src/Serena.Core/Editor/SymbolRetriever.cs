@@ -338,7 +338,7 @@ public static class SourceContext
 public sealed class LanguageServerSymbolRetriever : ISymbolRetriever
 {
     private static readonly string[] s_sourceExtensions =
-        [".cs", ".ts", ".tsx", ".js", ".jsx", ".py", ".java", ".go",
+        [".cs", ".razor", ".ts", ".tsx", ".js", ".jsx", ".py", ".java", ".go",
          ".rs", ".cpp", ".c", ".h", ".hpp", ".rb", ".swift", ".kt"];
 
     private readonly Func<CancellationToken, Task<LspClient>> _lspFactory;
@@ -494,7 +494,7 @@ public sealed class LanguageServerSymbolRetriever : ISymbolRetriever
         // stops the LSP request and frees CPU. StreamJsonRpc will send
         // $/cancelRequest to Roslyn when the token fires.
         var symbols = await WithLspTimeoutAsync(
-            innerCt => FrameworkConditionalSymbols.RequestAsync(lsp, absolutePath, innerCt),
+            innerCt => RazorComponentSymbols.RequestAsync(lsp, absolutePath, innerCt),
             ct);
 
         // Populate cache
@@ -696,6 +696,14 @@ public sealed class LanguageServerSymbolRetriever : ISymbolRetriever
             innerCt => lsp.RequestReferencesAsync(absolutePath, line, character, ct: innerCt),
             ct);
 
+        // A Razor component is used through its tag (<Login />); a query at the class position
+        // itself does not resolve, because the class comes from the Razor source generator.
+        if (locations.Count == 0 && IsRazorComponentClass(symbol))
+        {
+            return await FindRazorComponentReferencesAsync(
+                symbol, contextLinesBefore, contextLinesAfter, ct);
+        }
+
         // Cache document symbols per file to avoid redundant GetSymbolsAsync calls
         var symbolsByFile = new Dictionary<string, IReadOnlyList<LanguageServerSymbol>>();
 
@@ -707,6 +715,96 @@ public sealed class LanguageServerSymbolRetriever : ISymbolRetriever
         }
 
         return results;
+    }
+
+    private static bool IsRazorComponentClass(LanguageServerSymbol symbol) =>
+        symbol.Kind == SymbolKind.Class
+        && symbol.RelativePath.EndsWith(".razor", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Razor components are used through their tag (<c>&lt;Login /&gt;</c>). Roslyn does not resolve a
+    /// reference query at the component class position: the class is produced by the Razor source
+    /// generator, so its location inside the <c>.razor</c> file is synthetic. A tag does resolve to
+    /// the component, so the query is anchored on the first tag found in the project's Razor files.
+    /// </summary>
+    private async Task<IReadOnlyList<ReferenceResult>> FindRazorComponentReferencesAsync(
+        LanguageServerSymbol symbol, int contextLinesBefore, int contextLinesAfter, CancellationToken ct)
+    {
+        var anchor = FindRazorTagAnchor(symbol.Name);
+        if (anchor is null)
+        {
+            return [];
+        }
+
+        var lsp = await GetLspAsync(ct);
+        await lsp.OpenFileAsync(anchor.Value.Path);
+        var locations = await WithLspTimeoutAsync(
+            innerCt => lsp.RequestReferencesAsync(
+                anchor.Value.Path, anchor.Value.Line, anchor.Value.Character, ct: innerCt),
+            ct);
+
+        var symbolsByFile = new Dictionary<string, IReadOnlyList<LanguageServerSymbol>>();
+        var results = new List<ReferenceResult>();
+        foreach (var loc in locations)
+        {
+            results.Add(await BuildReferenceResultAsync(
+                loc, symbolsByFile, contextLinesBefore, contextLinesAfter, ct));
+        }
+
+        return results;
+    }
+
+    private (string Path, int Line, int Character)? FindRazorTagAnchor(string componentName)
+    {
+        string needle = "<" + componentName;
+        foreach (string file in Directory.EnumerateFiles(
+                     _projectRoot, "*.razor", SearchOption.AllDirectories))
+        {
+            string relative = Path.GetRelativePath(_projectRoot, file).Replace('\\', '/');
+            if (relative.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
+                || relative.Contains("/obj/", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string text;
+            try
+            {
+                text = File.ReadAllText(file);
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+
+            int index = 0;
+            while ((index = text.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
+            {
+                int after = index + needle.Length;
+                bool boundary = after >= text.Length
+                    || text[after] is ' ' or '\t' or '\r' or '\n' or '/' or '>';
+                if (boundary)
+                {
+                    int nameIndex = index + 1;
+                    int line = 0;
+                    int lineStart = 0;
+                    for (int i = 0; i < nameIndex; i++)
+                    {
+                        if (text[i] == '\n')
+                        {
+                            line++;
+                            lineStart = i + 1;
+                        }
+                    }
+
+                    return (file, line, nameIndex - lineStart);
+                }
+
+                index = after;
+            }
+        }
+
+        return null;
     }
 
     private async Task<ReferenceResult> BuildReferenceResultAsync(

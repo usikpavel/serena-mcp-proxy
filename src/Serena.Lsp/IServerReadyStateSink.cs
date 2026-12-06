@@ -28,8 +28,8 @@ public interface IServerReadyStateSink
         IReadOnlyList<string>? warnings = null);
 
     /// <summary>
-    /// Called when the server can answer semantic queries but the initial
-    /// workspace load timed out or reported project-load warnings. Callers may
+    /// Called when the server can answer semantic queries but at least one
+    /// project failed to load, so the workspace is incomplete. Callers may
     /// proceed, but must not describe the result set as known-complete.
     /// </summary>
     void MarkPartial(

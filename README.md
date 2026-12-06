@@ -272,7 +272,7 @@ Recommended workflow:
    }
    ```
 
-5. Call `warm_language_server`, then poll `get_language_server_status`. `Ready` means initialization completed without captured warnings. `Partial` permits read queries but means cross-project completeness is not guaranteed; inspect its bounded, de-duplicated `warnings` before trusting a negative result. `rename_symbol` and `safe_delete_symbol` are blocked in `Partial` because an incomplete workspace cannot prove a global edit is safe. Reference and blocked-edit responses repeat only three short warning samples and point back to the status tool, rather than spending thousands of response characters duplicating diagnostics.
+5. Call `warm_language_server`, then poll `get_language_server_status`. `Ready` means initialization completed without captured warnings. `Partial` permits read queries but means cross-project completeness is not guaranteed; inspect its bounded, de-duplicated `warnings` before trusting a negative result. `rename_symbol` and `safe_delete_symbol` still run in `Partial`, but their responses are flagged `completeness: not_guaranteed` because an incomplete workspace cannot prove a global edit is safe. Reference and partial-edit responses repeat only three short warning samples and point back to the status tool, rather than spending thousands of response characters duplicating diagnostics.
 
 `set_active_solution` persists the selection to `.serena/project.yml` under `csharp.scope.solutions`. If Roslyn is already running it is restarted; if it is stopped, the next semantic request or explicit warmup loads only the selected solution. Use `solution_paths` when a task genuinely spans multiple solutions.
 

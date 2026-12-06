@@ -12,9 +12,12 @@
 
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" Version="0.*" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0-preview.*" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0-preview.*" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="1.0.0" />
     <PackageReference Include="System.Management" Version="10.0.0-preview.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
 </Project>

@@ -41,6 +41,7 @@ public sealed class SymbolicToolReminderHook : IPreToolUseHook
     private static readonly HashSet<string> s_fileEditTools = new(StringComparer.OrdinalIgnoreCase)
     {
         "replace_content",
+        "replace_in_files",
         "create_text_file",
     };
 

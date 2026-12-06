@@ -541,11 +541,14 @@ public class NewlyRegisteredToolTests
     }
 
     [Fact]
-    public void QueryProjectTool_IsOptionalAndHas3Params()
+    public void QueryProjectTool_IsOptionalAndHas5Params()
     {
         var tool = new QueryProjectTool(NullToolContext.Instance);
         Assert.True(tool.IsOptional);
-        Assert.Equal(3, tool.Parameters.Count);
+        Assert.Equal(5, tool.Parameters.Count);
+        Assert.Equal(
+            ["project_name", "project", "tool_name", "tool_params_json", "tool_params"],
+            tool.Parameters.Select(parameter => parameter.Name));
     }
 }
 
@@ -555,7 +558,7 @@ public class NewlyRegisteredToolTests
 public class ToolRegistrationCountTests
 {
     [Fact]
-    public void BuildToolRegistry_Returns41Tools()
+    public void BuildToolRegistry_Returns45Tools()
     {
         var loggerFactory = NullLoggerFactory.Instance;
         var config = new SerenaConfig(NullLogger<SerenaConfig>.Instance);
@@ -564,9 +567,11 @@ public class ToolRegistrationCountTests
 
         var registry = Serena.Mcp.Program.BuildToolRegistry(agent, loggerFactory);
 
-        Assert.Equal(41, registry.All.Count);
+        Assert.Equal(45, registry.All.Count);
         Assert.NotNull(registry.Get("apply_edits"));
         Assert.NotNull(registry.Get("get_file_diagnostics"));
+        Assert.NotNull(registry.Get("find_occurrences"));
+        Assert.NotNull(registry.Get("replace_in_files"));
     }
 
     [Fact]

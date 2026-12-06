@@ -282,8 +282,9 @@ public sealed class InitialInstructionsTool : ToolBase
         ### Tools that require Roslyn
         - `find_referencing_symbols` — needs the resolved symbol graph; it may run in `Partial`
           state, but its result explicitly says completeness is not guaranteed
-        - `rename_symbol` and `safe_delete_symbol` — require `Ready`; Serena blocks them in
-          `Partial` because an incomplete graph cannot prove all usages are covered
+        - `rename_symbol` and `safe_delete_symbol` — run even in `Partial` (a project failed to
+          load), but their answers are flagged `completeness: not_guaranteed`: an incomplete
+          graph cannot prove that all usages are covered
 
         ### Recommended workflow for any C# task
         1. **Use the symbol cache first.** `find_symbol` is for declarations and
@@ -296,9 +297,10 @@ public sealed class InitialInstructionsTool : ToolBase
            `warm_language_server` once. Cached symbol tools remain available while it loads.
         4. **Poll, don't retry.** Call `get_language_server_status` every 60–120 seconds to
            check progress. On large solutions warmup takes 10–30 minutes.
-        5. **Interpret readiness honestly.** `Ready` means initialization completed without
-           captured warnings. `Partial` allows read-only reference queries but their completeness
-           is not guaranteed. Mutating graph operations require `Ready`.
+        5. **Interpret readiness honestly.** `Ready` means no project failed to load; advisory
+           warnings (NuGet advisories and the like) do not prevent `Ready`. `Partial` means a
+           project failed to load, so cross-project completeness is not guaranteed. Semantic
+           queries and graph edits still run in `Partial`, but their answers say so.
 
         ### Critical rules
         - **Never retry a Roslyn-bound symbol call immediately after a `language_server_warming`

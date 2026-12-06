@@ -586,12 +586,22 @@ public sealed class RemoveProjectTool : ToolBase
 
     protected override IReadOnlyList<ToolParameter> ExtractParameters() =>
     [
-        new("project", "The name of the project to remove.", typeof(string), Required: true),
+        new("project_name", "The name of the project to remove. Canonical name; alias `project` is also accepted.", typeof(string), Required: false, DefaultValue: ""),
+        new("project", "Alias for `project_name`. Provide either one.", typeof(string), Required: false, DefaultValue: ""),
     ];
 
     protected override Task<string> ApplyAsync(IReadOnlyDictionary<string, object?> arguments, CancellationToken ct)
     {
-        string project = GetRequired<string>(arguments, "project");
+        string project = GetOptional(arguments, "project_name", "");
+        if (string.IsNullOrWhiteSpace(project))
+        {
+            project = GetOptional(arguments, "project", "");
+        }
+
+        if (string.IsNullOrWhiteSpace(project))
+        {
+            throw new ArgumentException("Required parameter 'project_name' is missing.");
+        }
 
         var result = Context.Agent.Config.RemoveProject(project);
 
@@ -661,16 +671,38 @@ public sealed class QueryProjectTool : ToolBase
 
     protected override IReadOnlyList<ToolParameter> ExtractParameters() =>
     [
-        new("project", "Name or path of the project to query.", typeof(string), Required: true),
+        new("project_name", "Name or path of the project to query. Canonical name; alias `project` is also accepted.", typeof(string), Required: false, DefaultValue: ""),
+        new("project", "Alias for `project_name`. Provide either one.", typeof(string), Required: false, DefaultValue: ""),
         new("tool_name", "Name of the tool to execute (must be read-only).", typeof(string), Required: true),
-        new("tool_params", "JSON object with tool parameters.", typeof(string), Required: true),
+        new("tool_params_json", "JSON object with tool parameters. Canonical name; alias `tool_params` is also accepted.", typeof(string), Required: false, DefaultValue: ""),
+        new("tool_params", "Alias for `tool_params_json`. Provide either one.", typeof(string), Required: false, DefaultValue: ""),
     ];
 
     protected override async Task<string> ApplyAsync(IReadOnlyDictionary<string, object?> arguments, CancellationToken ct)
     {
-        string project = GetRequired<string>(arguments, "project");
+        string project = GetOptional(arguments, "project_name", "");
+        if (string.IsNullOrWhiteSpace(project))
+        {
+            project = GetOptional(arguments, "project", "");
+        }
+
+        if (string.IsNullOrWhiteSpace(project))
+        {
+            throw new ArgumentException("Required parameter 'project_name' is missing.");
+        }
+
         string toolName = GetRequired<string>(arguments, "tool_name");
-        string toolParamsJson = GetRequired<string>(arguments, "tool_params");
+
+        string toolParamsJson = GetOptional(arguments, "tool_params_json", "");
+        if (string.IsNullOrWhiteSpace(toolParamsJson))
+        {
+            toolParamsJson = GetOptional(arguments, "tool_params", "");
+        }
+
+        if (string.IsNullOrWhiteSpace(toolParamsJson))
+        {
+            throw new ArgumentException("Required parameter 'tool_params_json' is missing.");
+        }
 
         // Look up the tool in the current registry before switching projects.
         ITool? tool = Context.Agent.Tools.Get(toolName)
@@ -979,7 +1011,7 @@ public sealed class LanguageServerStatusTool : ToolBase
         WorkspaceReadyState.NotStarted => "Server not started. Call warm_language_server to begin warmup, then poll this tool.",
         WorkspaceReadyState.Loading => "Server warming. Cached symbol queries remain available; use targeted text search for non-symbol terms and poll before retrying Roslyn-bound calls.",
         WorkspaceReadyState.Ready => "Ready for symbol queries.",
-        WorkspaceReadyState.Partial => "Semantic queries are available, but Roslyn reported an incomplete or warning-bearing workspace load. Results may omit projects; inspect warnings before relying on cross-project completeness.",
+        WorkspaceReadyState.Partial => "Semantic queries and graph edits run, but Roslyn failed to load at least one project. Results may omit those projects; inspect warnings before relying on cross-project completeness.",
         WorkspaceReadyState.Failed => "Workspace load failed. Use kill_language_server, then activate_project / set_active_solution to retry.",
         _ => "",
     };

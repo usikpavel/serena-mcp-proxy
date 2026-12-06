@@ -225,7 +225,8 @@ public static class LanguageExtensions
         Language.Java => ["*.java"],
         Language.TypeScript or Language.TypeScriptVts =>
             ["*.ts", "*.tsx", "*.js", "*.jsx", "*.mts", "*.mtsx", "*.mjs", "*.mjsx", "*.cts", "*.ctsx", "*.cjs", "*.cjsx"],
-        Language.CSharp or Language.CSharpOmniSharp => ["*.cs"],
+        Language.CSharp => ["*.cs", "*.razor"],
+        Language.CSharpOmniSharp => ["*.cs"],
         Language.Rust => ["*.rs"],
         Language.Go => ["*.go"],
         Language.Ruby => ["*.rb", "*.erb"],

@@ -94,8 +94,12 @@ public sealed class LanguageServerWarmingException : LspClientException
         // workspace uptime, not request duration — phrase accordingly.
         if (snapshot.State is WorkspaceReadyState.Ready or WorkspaceReadyState.Partial)
         {
+            // v0.4.0: uptime is a diagnostic number — format it invariantly: with a comma-decimal
+            // locale (Russian) the message reads "uptime 837,9s" and breaks anything parsing it.
+            string uptime = Math.Round(snapshot.ElapsedSeconds, 1)
+                .ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
             return $"{language} language server request timed out (workspace state: {snapshot.State}, " +
-                   $"uptime {Math.Round(snapshot.ElapsedSeconds, 1)}s). {advice}";
+                   $"uptime {uptime}s). {advice}";
         }
 
         string progress = snapshot.ProjectsTotal is int total
