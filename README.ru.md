@@ -43,13 +43,31 @@ Serena — оригинальный проект Oraios AI: [oraios/serena](http
 
 Все три режима запускают один и тот же NuGet-пакет с одним и тем же бэкендом внутри; различаются только версионирование и запуск.
 
-| Режим | Команда | Где фиксируется версия | Когда подходит |
-|---|---|---|---|
-| `dnx` (разово) | `dnx SerenaMcpProxy@0.1.0-preview.1 --yes` | команда / конфиг MCP | MCP-клиенты, умеющие `dnx`; установка не нужна |
-| Глобальный тул | `dotnet tool install -g SerenaMcpProxy --version 0.1.0-preview.1` | машина | одна версия для всех проектов; `serena-mcp-proxy` в PATH |
-| Локальный тул | `dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1` | репозиторий | версия фиксируется в git и восстанавливается `dotnet tool restore` |
+### dnx (разово)
 
-Для локального тула один раз создайте манифест (`dotnet new tool-manifest`); после клона `dotnet tool restore` вернёт инструмент. MCP-клиент запускает `dotnet tool run serena-mcp-proxy` из каталога репозитория. Глобальный тул запускается как `serena-mcp-proxy`.
+```bash
+dnx SerenaMcpProxy@0.1.0-preview.1 --yes
+```
+
+Установка не нужна. Версия фиксируется в команде или в конфиге MCP-клиента.
+
+### Глобальный тул
+
+```bash
+dotnet tool install -g SerenaMcpProxy --version 0.1.0-preview.1
+```
+
+Одна версия для всех проектов на машине; команда `serena-mcp-proxy` появляется в PATH.
+
+### Локальный тул
+
+```bash
+dotnet new tool-manifest # один раз на репозиторий
+dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1
+dotnet tool restore # после клона
+```
+
+Версия фиксируется в репозитории и восстанавливается `dotnet tool restore`. MCP-клиент запускает `dotnet tool run serena-mcp-proxy` из каталога репозитория.
 
 ## Настройка MCP-клиента
 

@@ -45,13 +45,31 @@ The original Serena ([oraios/serena](https://github.com/oraios/serena), Python) 
 
 All three modes run the same NuGet package with the same backend inside; only versioning and launch differ.
 
-| Mode | Command | Version fixed in | When it fits |
-|---|---|---|---|
-| `dnx` (one-off) | `dnx SerenaMcpProxy@0.1.0-preview.1 --yes` | command / MCP config | MCP clients that can run `dnx`; no install step |
-| Global tool | `dotnet tool install -g SerenaMcpProxy --version 0.1.0-preview.1` | machine | one version for every project; `serena-mcp-proxy` on PATH |
-| Local tool | `dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1` | repository | the version is fixed in git and restored by `dotnet tool restore` |
+### dnx (one-off)
 
-For a local tool, create a manifest once (`dotnet new tool-manifest`); after a clone, `dotnet tool restore` brings the tool back. The client runs `dotnet tool run serena-mcp-proxy` from the repository folder. A global tool runs as `serena-mcp-proxy`.
+```bash
+dnx SerenaMcpProxy@0.1.0-preview.1 --yes
+```
+
+No install step. The version is fixed in the command or in the MCP client config.
+
+### Global tool
+
+```bash
+dotnet tool install -g SerenaMcpProxy --version 0.1.0-preview.1
+```
+
+One version for every project on the machine; the `serena-mcp-proxy` command appears on PATH.
+
+### Local tool
+
+```bash
+dotnet new tool-manifest # once per repository
+dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1
+dotnet tool restore # after a clone
+```
+
+The version is fixed in the repository and restored by `dotnet tool restore`. The client runs `dotnet tool run serena-mcp-proxy` from the repository folder.
 
 ## MCP client configuration
 
