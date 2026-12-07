@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// A line range of one <c>projects:</c> entry in <c>serena_config.yml</c> plus the path itself.

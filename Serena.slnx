@@ -12,7 +12,7 @@
     <Project Path="tests/Serena.Mcp.Tests/Serena.Mcp.Tests.csproj" />
   </Folder>
   <Folder Name="/proxy/">
-    <Project Path="proxy/SerenaProxy/SerenaProxy.csproj" />
-    <Project Path="proxy/SerenaProxy.Tests/SerenaProxy.Tests.csproj" />
+    <Project Path="proxy/SerenaMcpProxy/SerenaMcpProxy.csproj" />
+    <Project Path="proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj" />
   </Folder>
 </Solution>

@@ -3,9 +3,9 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
-using SerenaProxy.Logging;
+using SerenaMcpProxy.Logging;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Commands over Serena instances and their registration in System.CommandLine.
@@ -103,7 +103,7 @@ static class Commands
 
         try
         {
-            return action(loggerFactory.CreateLogger("serena-proxy-cli"));
+            return action(loggerFactory.CreateLogger("serena-mcp-proxy-cli"));
         }
         catch (SerenaException error)
         {
@@ -247,7 +247,7 @@ static class Commands
     /// <summary>The path is passed as is: a live server's `--project` string is compared with it.</summary>
     static string RequireRoot(string? root, string command) =>
         string.IsNullOrWhiteSpace(root)
-            ? throw new SerenaException($"command `{command}` requires a directory: serena-proxy {command} \"<path>\"")
+            ? throw new SerenaException($"command `{command}` requires a directory: serena-mcp-proxy {command} \"<path>\"")
             : root.Trim();
 
     static readonly JsonSerializerOptions JsonOptions = new()

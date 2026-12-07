@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Xunit;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// `prune`: dead `projects:` entries in the Serena config. The fast case runs on a temporary config

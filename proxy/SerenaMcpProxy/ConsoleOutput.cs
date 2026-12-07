@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// UTF-8 output for redirected streams. The console code page is left alone: it is shared by every

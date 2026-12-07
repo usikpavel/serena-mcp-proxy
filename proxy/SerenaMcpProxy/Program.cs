@@ -5,8 +5,8 @@ using System.CommandLine.Help;
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 
-using SerenaProxy;
-using SerenaProxy.Logging;
+using SerenaMcpProxy;
+using SerenaMcpProxy.Logging;
 
 // The proxy is Windows-only: WMI (System.Management), job objects, `Local\...` names. The assembly
 // attribute removes CA1416 warnings inside the project and warns anyone who calls it from another platform.
@@ -71,7 +71,7 @@ var selfNudgeOption = new Option<string>("--self-nudge")
     Recursive = true,
 };
 
-var rootCommand = new RootCommand("serena-proxy - MCP proxy to Serena: an MCP server (stdio or http) or commands over instances.");
+var rootCommand = new RootCommand("serena-mcp-proxy - MCP proxy to Serena: an MCP server (stdio or http) or commands over instances.");
 rootCommand.Options.Add(transportOption);
 rootCommand.Options.Add(portOption);
 rootCommand.Options.Add(firstPortOption);
@@ -108,7 +108,7 @@ InstanceManager.UseFirstPort(parseResult.GetValue(firstPortOption));
 
 var logPath = Environment.GetEnvironmentVariable("SERENA_PROXY_LOG") ?? StatePaths.ProxyLog;
 using var loggerFactory = ProxyLogFactory.Create(logPath, console: transport == "http");
-var log = loggerFactory.CreateLogger("serena-proxy");
+var log = loggerFactory.CreateLogger("serena-mcp-proxy");
 
 var defaultRoot = rootArgument
     ?? Environment.GetEnvironmentVariable("SERENA_PROXY_DEFAULT_ROOT")
@@ -161,7 +161,7 @@ static JsonObject ToolError(string text) => new()
     ["isError"] = true,
 };
 
-static string NotReadyText(string root) => $"serena-proxy: the instance for {root} is still starting - retry the call";
+static string NotReadyText(string root) => $"serena-mcp-proxy: the instance for {root} is still starting - retry the call";
 
 // The agent gets instructions from the proxy itself: what this is, where calls go, and how to work in another directory
 string ProxyInstructions() =>
@@ -395,7 +395,7 @@ string? WarnIfForeignPath(string toolName, JsonObject? arguments, string root)
     if (foreign.Count == 0) { return null; }
 
     log.LogWarning("{ToolName}: argument paths outside the call root: {Values} (root {Root})", toolName, string.Join(", ", foreign), root);
-    return $"serena-proxy: an argument path belongs to another tree ({string.Join(", ", foreign)}), while the call root is {root}. "
+    return $"serena-mcp-proxy: an argument path belongs to another tree ({string.Join(", ", foreign)}), while the call root is {root}. "
         + "Pass root with the required directory in the call.";
 }
 
@@ -506,7 +506,7 @@ static string? CanonicalArgumentName(string name) => name switch
 // A refusal about arguments or the request: required and unknown parameters, proxy errors, a path outside
 // the root. A data search or replace refusal is not here - it is a normal tool answer
 static bool IsRequestError(string text) =>
-    text.StartsWith("serena-proxy:", StringComparison.Ordinal)
+    text.StartsWith("serena-mcp-proxy:", StringComparison.Ordinal)
     || text.Contains("Required parameter '", StringComparison.Ordinal)
     || text.Contains("unknown parameter", StringComparison.OrdinalIgnoreCase)
     || text.Contains("Invalid argument", StringComparison.OrdinalIgnoreCase)
@@ -587,14 +587,14 @@ async Task<JsonObject?> HandleCallToolAsync(string sessionId, JsonNode? id, Json
     // parameter is missing" from Serena or -32603 with an exception text
     if (AsString(parameters?["name"]) is not { Length: > 0 } toolName)
     {
-        return Ok(id, ToolError($"serena-proxy: the tools/call request has no tool name (name={NodeText(parameters?["name"])})"));
+        return Ok(id, ToolError($"serena-mcp-proxy: the tools/call request has no tool name (name={NodeText(parameters?["name"])})"));
     }
 
     var argumentsNode = parameters?["arguments"];
     if (argumentsNode is not null && argumentsNode is not JsonObject)
     {
         return Ok(id, ToolError(
-            $"serena-proxy: arguments of the {toolName} call came as {NodeText(argumentsNode)}, not a JSON object - the call was not sent. "
+            $"serena-mcp-proxy: arguments of the {toolName} call came as {NodeText(argumentsNode)}, not a JSON object - the call was not sent. "
             + "arguments must be a JSON object: escape a quote inside a string with a backslash, "
             + "and the backslash itself with two; otherwise the client rejects the call before the proxy."));
     }
@@ -604,7 +604,7 @@ async Task<JsonObject?> HandleCallToolAsync(string sessionId, JsonNode? id, Json
     var rootNode = arguments?["root"];
     if (rootNode is not null && AsString(rootNode) is null)
     {
-        return Ok(id, ToolError($"serena-proxy: the root argument must be a string, got {NodeText(rootNode)}"));
+        return Ok(id, ToolError($"serena-mcp-proxy: the root argument must be a string, got {NodeText(rootNode)}"));
     }
 
     var requestedRoot = AsString(rootNode);
@@ -636,7 +636,7 @@ async Task<JsonObject?> HandleCallToolAsync(string sessionId, JsonNode? id, Json
         string renamesText = string.Join("; ", renames);
         log.LogWarning("[{SessionId}] tools/call {ToolName} id={Id}: arguments renamed: {Renames}",
             HttpTransport.Session(sessionId), toolName, id?.ToJsonString() ?? "none", renamesText);
-        renameWarning = $"serena-proxy: call arguments were renamed ({renamesText}). Pass canonical names.";
+        renameWarning = $"serena-mcp-proxy: call arguments were renamed ({renamesText}). Pass canonical names.";
     }
 
     if (string.IsNullOrWhiteSpace(requestedRoot))
@@ -645,7 +645,7 @@ async Task<JsonObject?> HandleCallToolAsync(string sessionId, JsonNode? id, Json
             HttpTransport.Session(sessionId), toolName, id?.ToJsonString() ?? "none");
 
         return Ok(id, ToolError(
-            "serena-proxy: the root argument is required but was not passed. "
+            "serena-mcp-proxy: the root argument is required but was not passed. "
             + "Pass root=\"D:\\path\\to\\directory\" (a project or worktree root, not a file path) "
             + "in every tool call. Without root the proxy does not run calls; "
             + $"the default root ({defaultRoot}) is not substituted."));
@@ -666,7 +666,7 @@ async Task<JsonObject?> HandleCallToolAsync(string sessionId, JsonNode? id, Json
 
     if (result is null)
     {
-        return Ok(id, ToolError($"serena-proxy: tool {toolName} returned an empty result"));
+        return Ok(id, ToolError($"serena-mcp-proxy: tool {toolName} returned an empty result"));
     }
 
     var response = result.DeepClone();
@@ -691,7 +691,7 @@ async Task<JsonObject?> RouteAsync(string sessionId, string method, JsonNode? id
                     ["capabilities"] = new JsonObject { ["tools"] = new JsonObject() },
                     ["serverInfo"] = new JsonObject
                     {
-                        ["name"] = "serena-proxy",
+                        ["name"] = "serena-mcp-proxy",
                         ["title"] = "Serena MCP (proxy)",
                         ["version"] = ProxyInfo.Version,
                     },
@@ -734,7 +734,7 @@ async Task<JsonObject?> RouteAsync(string sessionId, string method, JsonNode? id
     {
         log.LogWarning("[{SessionId}] {Method}: {Message}", sessionId, method, exception.Message);
         response = method == "tools/call"
-            ? Ok(id, ToolError($"serena-proxy: {exception.Message}"))
+            ? Ok(id, ToolError($"serena-mcp-proxy: {exception.Message}"))
             : Fail(id, -32000, exception.Message);
     }
     catch (Exception exception)

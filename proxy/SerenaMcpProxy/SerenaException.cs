@@ -1,4 +1,4 @@
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// An error shown to the agent in the tool response (not only written to the log).

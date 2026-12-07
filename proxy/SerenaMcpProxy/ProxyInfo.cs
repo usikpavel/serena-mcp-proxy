@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>The proxy version: the package version without the source-revision suffix.</summary>
 static class ProxyInfo

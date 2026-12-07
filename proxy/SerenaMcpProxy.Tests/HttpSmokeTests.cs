@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Xunit;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// HTTP mode: fast checks of `initialize`/sessions/notifications and argument errors without an instance;
@@ -18,7 +18,7 @@ public sealed class HttpSmokeTests
         var response = await proxy.InitializeAsync();
 
         Assert.NotNull(proxy.Session);
-        Assert.Equal("serena-proxy", response["result"]?["serverInfo"]?["name"]?.GetValue<string>());
+        Assert.Equal("serena-mcp-proxy", response["result"]?["serverInfo"]?["name"]?.GetValue<string>());
         Assert.Contains("root", response["result"]?["instructions"]?.GetValue<string>() ?? string.Empty);
     }
 
@@ -108,7 +108,7 @@ public sealed class HttpSmokeTests
             var read = await proxy.CallToolAsync("read_file", new JsonObject
             {
                 ["root"] = root,
-                ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+                ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
             });
             Assert.False(IsError(read));
             Assert.Contains("SerenaClient", AllText(read));

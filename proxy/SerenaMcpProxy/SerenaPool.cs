@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Pool of Serena instances: the key is a normalized path, the value is a client to an already started

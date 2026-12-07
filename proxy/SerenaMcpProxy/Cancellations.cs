@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Registry of running calls for cancellation: the client sends notifications/cancelled with a request id

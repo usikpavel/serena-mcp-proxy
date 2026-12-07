@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// Runs a proxy CLI command as a separate process: arguments, exit code and the combined output

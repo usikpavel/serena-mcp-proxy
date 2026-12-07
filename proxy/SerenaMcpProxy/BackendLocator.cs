@@ -1,4 +1,4 @@
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Where the Serena backend executable lives. In the tool package it is embedded next to the proxy:

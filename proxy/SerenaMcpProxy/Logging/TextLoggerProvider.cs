@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace SerenaProxy.Logging;
+namespace SerenaMcpProxy.Logging;
 
 /// <summary>
 /// Logger provider for a text stream: one line per record in the <c>{time} {level} {message}</c> format.

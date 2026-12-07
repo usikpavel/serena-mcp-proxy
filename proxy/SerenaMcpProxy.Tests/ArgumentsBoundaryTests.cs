@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using Xunit;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// The client/proxy boundary: valid JSON with sequences that the Comate client stumbled on must reach the

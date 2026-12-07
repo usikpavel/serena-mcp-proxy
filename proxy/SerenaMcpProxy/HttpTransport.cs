@@ -3,9 +3,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
-using SerenaProxy.Logging;
+using SerenaMcpProxy.Logging;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// HTTP transport (streamable HTTP): the proxy is started once (a VS Code task) and serves every agent -

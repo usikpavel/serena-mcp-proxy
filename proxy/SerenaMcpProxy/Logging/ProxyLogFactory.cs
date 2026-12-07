@@ -1,7 +1,7 @@
 using System.Text;
 using Microsoft.Extensions.Logging;
 
-namespace SerenaProxy.Logging;
+namespace SerenaMcpProxy.Logging;
 
 /// <summary>
 /// Builds the proxy logging factory: a file (rotated at start) and - in HTTP mode - the console.

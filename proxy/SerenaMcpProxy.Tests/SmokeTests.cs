@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Xunit;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// Proxy self-check: fast checks without a Serena instance (initialize, required `root`, argument types,
@@ -17,7 +17,7 @@ public sealed class SmokeTests
         var help = await ProxyCli.RunAsync("--help");
 
         Assert.Equal(0, help.ExitCode);
-        Assert.Contains("serena-proxy", help.Output);
+        Assert.Contains("serena-mcp-proxy", help.Output);
         Assert.Contains("status", help.Output);
     }
 
@@ -27,7 +27,7 @@ public sealed class SmokeTests
         await using var proxy = ProxySession.Start();
         var response = await proxy.InitializeAsync();
 
-        Assert.Equal("serena-proxy", response["result"]?["serverInfo"]?["name"]?.GetValue<string>());
+        Assert.Equal("serena-mcp-proxy", response["result"]?["serverInfo"]?["name"]?.GetValue<string>());
         Assert.Contains("root", response["result"]?["instructions"]?.GetValue<string>() ?? string.Empty);
     }
 
@@ -147,7 +147,7 @@ public sealed class SmokeTests
         var overview = await proxy.CallToolAsync("get_symbols_overview", new JsonObject
         {
             ["root"] = root,
-            ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+            ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
         });
         Assert.False(IsError(overview));
         Assert.Contains("SerenaClient", AllText(overview));
@@ -156,7 +156,7 @@ public sealed class SmokeTests
         {
             ["root"] = root,
             ["name_path_pattern"] = "SerenaClient",
-            ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+            ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
         });
         Assert.False(IsError(find));
         Assert.Contains("SerenaClient", AllText(find));
@@ -171,7 +171,7 @@ public sealed class SmokeTests
             {
                 ["root"] = root,
                 ["name_path_pattern"] = "SerenaClient",
-                ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+                ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
             },
         });
         await proxy.WriteRequestAsync(overviewId, "tools/call", new JsonObject
@@ -180,7 +180,7 @@ public sealed class SmokeTests
             ["arguments"] = new JsonObject
             {
                 ["root"] = root,
-                ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+                ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
             },
         });
 
@@ -248,7 +248,7 @@ public sealed class SmokeTests
             {
                 ["root"] = root,
                 ["name_path_pattern"] = "SerenaClient",
-                ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+                ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
             };
 
             var watch = Stopwatch.StartNew();

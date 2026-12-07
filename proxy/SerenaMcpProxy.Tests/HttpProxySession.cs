@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// HTTP mode of the proxy for tests: starts a process on a free port, waits for `/health`, issues an
@@ -39,7 +39,7 @@ sealed class HttpProxySession : IAsyncDisposable
     {
         var executable = ProxySession.ProxyExecutable();
         var port = FreePort();
-        var logPath = Path.Combine(Path.GetTempPath(), $"serena-proxy-http-{Guid.NewGuid():N}.log");
+        var logPath = Path.Combine(Path.GetTempPath(), $"serena-mcp-proxy-http-{Guid.NewGuid():N}.log");
 
         var startInfo = new ProcessStartInfo(executable)
         {
@@ -89,7 +89,7 @@ sealed class HttpProxySession : IAsyncDisposable
             {
                 ["protocolVersion"] = "2025-06-18",
                 ["capabilities"] = new JsonObject { ["roots"] = new JsonObject { ["listChanged"] = true } },
-                ["clientInfo"] = new JsonObject { ["name"] = "serena-proxy-tests", ["version"] = "1.0" },
+                ["clientInfo"] = new JsonObject { ["name"] = "serena-mcp-proxy-tests", ["version"] = "1.0" },
             },
         });
 

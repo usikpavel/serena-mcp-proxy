@@ -1,4 +1,4 @@
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Per-user state: proxy and instance logs. The default proxy log can be overridden with the
@@ -7,13 +7,13 @@ namespace SerenaProxy;
 static class StatePaths
 {
     public static string Root { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "serena-proxy");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "serena-mcp-proxy");
 
     public static string Logs => Path.Combine(Root, "logs");
 
     public static string Instances => Path.Combine(Logs, "instances");
 
-    public static string ProxyLog => Path.Combine(Logs, "serena-proxy.log");
+    public static string ProxyLog => Path.Combine(Logs, "serena-mcp-proxy.log");
 
-    public static string CliLog => Path.Combine(Logs, "serena-proxy-cli.log");
+    public static string CliLog => Path.Combine(Logs, "serena-mcp-proxy-cli.log");
 }

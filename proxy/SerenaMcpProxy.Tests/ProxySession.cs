@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>A live proxy over stdio: initialization, tool calls and a log for the boundary check.</summary>
 sealed class ProxySession : IAsyncDisposable
@@ -22,7 +22,7 @@ sealed class ProxySession : IAsyncDisposable
     public static ProxySession Start(string? sessionRoot = null)
     {
         var executable = ProxyExecutable();
-        var logPath = Path.Combine(Path.GetTempPath(), $"serena-proxy-tests-{Guid.NewGuid():N}.log");
+        var logPath = Path.Combine(Path.GetTempPath(), $"serena-mcp-proxy-tests-{Guid.NewGuid():N}.log");
 
         var startInfo = new ProcessStartInfo(executable)
         {
@@ -53,7 +53,7 @@ sealed class ProxySession : IAsyncDisposable
         {
             ["protocolVersion"] = "2025-06-18",
             ["capabilities"] = new JsonObject { ["roots"] = new JsonObject { ["listChanged"] = true } },
-            ["clientInfo"] = new JsonObject { ["name"] = "serena-proxy-tests", ["version"] = "1.0" },
+            ["clientInfo"] = new JsonObject { ["name"] = "serena-mcp-proxy-tests", ["version"] = "1.0" },
         });
 
         await WriteNotificationAsync("notifications/initialized", null);
@@ -138,7 +138,7 @@ sealed class ProxySession : IAsyncDisposable
                         ["roots"] = new JsonArray(new JsonObject
                         {
                             ["uri"] = new Uri(_sessionRoot).AbsoluteUri,
-                            ["name"] = "serena-proxy-tests",
+                            ["name"] = "serena-mcp-proxy-tests",
                         }),
                     },
                 }.ToJsonString());
@@ -188,7 +188,7 @@ sealed class ProxySession : IAsyncDisposable
         var output = new DirectoryInfo(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
         var configuration = output.Parent?.Name
             ?? throw new InvalidOperationException($"cannot determine the build configuration: {AppContext.BaseDirectory}");
-        var path = Path.Combine(RepositoryRoot(), "proxy", "SerenaProxy", "bin", configuration, "net10.0", "serena-proxy.exe");
+        var path = Path.Combine(RepositoryRoot(), "proxy", "SerenaMcpProxy", "bin", configuration, "net10.0", "serena-mcp-proxy.exe");
 
         if (!File.Exists(path))
             throw new FileNotFoundException($"the proxy is not built: {path}");

@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// MCP client to a Serena instance over streamable HTTP: initialize, tools/list, tools/call.
@@ -41,7 +41,7 @@ sealed class SerenaClient : IDisposable
             {
                 ["protocolVersion"] = "2025-06-18",
                 ["capabilities"] = new JsonObject(),
-                ["clientInfo"] = new JsonObject { ["name"] = "serena-proxy", ["version"] = ProxyInfo.Version },
+                ["clientInfo"] = new JsonObject { ["name"] = "serena-mcp-proxy", ["version"] = ProxyInfo.Version },
             },
         }, CancellationToken.None);
 
@@ -127,7 +127,7 @@ sealed class SerenaClient : IDisposable
                 ? await ReadEventStreamAsync(response, id, token)
                 : await response.Content.ReadAsStringAsync(token);
 
-            // The instance was restarted (for example, by `serena-proxy restart` from the CLI): our session
+            // The instance was restarted (for example, by `serena-mcp-proxy restart` from the CLI): our session
             // is foreign to it. This is not a call error but a reason to reconnect - see WithReconnect in Program.cs
             if (IsSessionLost(errorBody)) { throw new SessionLostException($"Serena session not found: {Trim(errorBody)}"); }
 
@@ -205,7 +205,7 @@ sealed class SerenaClient : IDisposable
 
 /// <summary>
 /// The MCP session at the instance is gone: the instance was restarted (for example, by
-/// `serena-proxy restart` from the CLI). Derives from <see cref="SerenaException"/> - when a reconnect
+/// `serena-mcp-proxy restart` from the CLI). Derives from <see cref="SerenaException"/> - when a reconnect
 /// fails, the error still reaches the agent.
 /// </summary>
 sealed class SessionLostException : SerenaException

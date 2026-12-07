@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Anonymous Windows job object with KILL_ON_JOB_CLOSE: the proxy assigns itself, so every Serena

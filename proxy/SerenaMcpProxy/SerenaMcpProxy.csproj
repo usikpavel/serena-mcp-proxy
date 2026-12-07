@@ -2,18 +2,18 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>serena-proxy</AssemblyName>
-    <RootNamespace>SerenaProxy</RootNamespace>
+    <AssemblyName>serena-mcp-proxy</AssemblyName>
+    <RootNamespace>SerenaMcpProxy</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
 
-    <!-- NuGet tool package: run through dnx or install with `dotnet tool install -g SerenaProxy`. -->
+    <!-- NuGet tool package: run through dnx or install with `dotnet tool install -g SerenaMcpProxy`. -->
     <PackAsTool>true</PackAsTool>
-    <ToolCommandName>serena-proxy</ToolCommandName>
-    <PackageId>SerenaProxy</PackageId>
+    <ToolCommandName>serena-mcp-proxy</ToolCommandName>
+    <PackageId>SerenaMcpProxy</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>serena-proxy contributors</Authors>
+    <Authors>serena-mcp-proxy contributors</Authors>
     <Description>MCP proxy and instance manager for the Serena .NET code agent: one Serena instance per project or worktree, stdio and streamable HTTP transports, and commands to inspect and stop instances.</Description>
-    <PackageTags>mcp;mcp-server;serena;dotnet-tool;roslyn;code-search;ai-agents</PackageTags>
+    <PackageTags>mcp;mcp-server;mcp-proxy;serena;dotnet-tool;roslyn;code-search;ai-agents</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- Both package types: a .NET tool that is also an MCP server (.NET 10 adds DotnetTool automatically). -->

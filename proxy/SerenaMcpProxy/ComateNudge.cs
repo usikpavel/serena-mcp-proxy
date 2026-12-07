@@ -2,7 +2,7 @@ using System.Net.NetworkInformation;
 using System.Text;
 using Microsoft.Extensions.Logging;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>
 /// Reconnecting the Comate client to the proxy after a lost start race: the client connects once when the

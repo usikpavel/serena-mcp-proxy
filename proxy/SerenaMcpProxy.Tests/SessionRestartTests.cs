@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Xunit;
 
-namespace SerenaProxy.Tests;
+namespace SerenaMcpProxy.Tests;
 
 /// <summary>
 /// After a CLI `restart` of an instance the proxy must reconnect instead of returning "Session not found" to
@@ -22,7 +22,7 @@ public sealed class SessionRestartTests
     {
         var root = ProxySession.RepositoryRoot();
         var port = FreePort();
-        var logPath = Path.Combine(Path.GetTempPath(), $"serena-proxy-session-{Guid.NewGuid():N}.log");
+        var logPath = Path.Combine(Path.GetTempPath(), $"serena-mcp-proxy-session-{Guid.NewGuid():N}.log");
         var proxy = StartProxy(port, root, logPath);
         using var http = new HttpClient
         {
@@ -43,12 +43,12 @@ public sealed class SessionRestartTests
                 {
                     ["protocolVersion"] = "2025-06-18",
                     ["capabilities"] = new JsonObject(),
-                    ["clientInfo"] = new JsonObject { ["name"] = "serena-proxy-tests", ["version"] = "1.0" },
+                    ["clientInfo"] = new JsonObject { ["name"] = "serena-mcp-proxy-tests", ["version"] = "1.0" },
                 },
             });
 
             Assert.True(initResponse.IsSuccessStatusCode);
-            Assert.Equal("serena-proxy", initBody["result"]?["serverInfo"]?["name"]?.GetValue<string>());
+            Assert.Equal("serena-mcp-proxy", initBody["result"]?["serverInfo"]?["name"]?.GetValue<string>());
 
             var session = initResponse.Headers.TryGetValues("Mcp-Session-Id", out var values)
                 ? values.FirstOrDefault()
@@ -124,7 +124,7 @@ public sealed class SessionRestartTests
                 ["arguments"] = new JsonObject
                 {
                     ["root"] = root,
-                    ["relative_path"] = "proxy/SerenaProxy/SerenaClient.cs",
+                    ["relative_path"] = "proxy/SerenaMcpProxy/SerenaClient.cs",
                 },
             },
         });

@@ -4,7 +4,7 @@ using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
-namespace SerenaProxy;
+namespace SerenaMcpProxy;
 
 /// <summary>A live Serena instance: port, pid, root, memory and whether the process holds its port.</summary>
 readonly record struct LiveInstance(int Port, int Pid, string Root, int MemoryMB, bool Listens);
