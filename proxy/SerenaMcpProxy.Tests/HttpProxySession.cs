@@ -53,7 +53,9 @@ sealed class HttpProxySession : IAsyncDisposable
         {
             "--transport", "http", "--port", port.ToString(), "--root", root, "--self-nudge", "off",
         })
+        {
             startInfo.ArgumentList.Add(argument);
+        }
         startInfo.Environment["SERENA_PROXY_LOG"] = logPath;
 
         var process = Process.Start(startInfo)
@@ -109,7 +111,9 @@ sealed class HttpProxySession : IAsyncDisposable
             ["method"] = "notifications/initialized",
         });
         if ((int)notification.StatusCode != 202)
+        {
             throw new InvalidOperationException($"notifications/initialized returned {(int)notification.StatusCode}");
+        }
 
         return body;
     }
@@ -173,7 +177,9 @@ sealed class HttpProxySession : IAsyncDisposable
         using (response)
         {
             if (!response.IsSuccessStatusCode)
+            {
                 throw new InvalidOperationException($"HTTP {(int)response.StatusCode}: {body.ToJsonString()}");
+            }
         }
 
         return body;

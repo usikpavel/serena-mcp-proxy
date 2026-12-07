@@ -70,7 +70,9 @@ static class SerenaConfig
         var lines = text.Split('\n').ToList();
 
         foreach (var entry in entries.OrderByDescending(item => item.FirstLine))
+        {
             lines.RemoveRange(entry.FirstLine, entry.LineCount);
+        }
 
         return string.Join('\n', lines);
     }
@@ -83,6 +85,8 @@ static class SerenaConfig
     public static void AssertEntries(string text, IEnumerable<string> expectedRoots)
     {
         if (!Entries(text).Select(entry => entry.Root).SequenceEqual(expectedRoots))
+        {
             throw new SerenaException("the `projects:` list did not match after the edit - the file was left untouched");
+        }
     }
 }

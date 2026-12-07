@@ -132,14 +132,18 @@ public sealed class PruneTests
     {
         var output = await RunCmdAsync("mklink", "/J", link, target);
         if (!Directory.Exists(link))
+        {
             throw new InvalidOperationException($"mklink /J did not create the junction {link} -> {target}: {output.Trim()}");
+        }
     }
 
     static async Task DeleteJunctionAsync(string link)
     {
         var output = await RunCmdAsync("rmdir", link);
         if (Directory.Exists(link))
+        {
             throw new InvalidOperationException($"rmdir did not remove the junction {link}: {output.Trim()}");
+        }
     }
 
     static async Task<string> RunCmdAsync(params string[] arguments)

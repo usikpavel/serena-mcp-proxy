@@ -136,7 +136,9 @@ public sealed class HttpSmokeTests
             var marker = $"\"id\":{cancelId}";
             var deadline = DateTime.UtcNow.AddSeconds(15);
             while (DateTime.UtcNow < deadline && !proxy.LogText.Contains(marker))
+            {
                 await Task.Delay(50);
+            }
             Assert.Contains(marker, proxy.LogText);
             await Task.Delay(150);
 

@@ -94,7 +94,9 @@ sealed class ProxySession : IAsyncDisposable
         get
         {
             if (!File.Exists(_logPath))
+            {
                 return string.Empty;
+            }
 
             using var stream = new FileStream(_logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using var reader = new StreamReader(stream);
@@ -122,7 +124,9 @@ sealed class ProxySession : IAsyncDisposable
         {
             var line = await _process.StandardOutput.ReadLineAsync().WaitAsync(timeout);
             if (line is null)
+            {
                 throw new InvalidOperationException("the proxy closed stdout before answering");
+            }
 
             var response = JsonNode.Parse(line)!.AsObject();
 
@@ -161,7 +165,9 @@ sealed class ProxySession : IAsyncDisposable
         catch (Exception)
         {
             if (!_process.HasExited)
+            {
                 _process.Kill(entireProcessTree: true);
+            }
         }
 
         _process.Dispose();
@@ -177,7 +183,9 @@ sealed class ProxySession : IAsyncDisposable
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
             if (File.Exists(Path.Combine(directory.FullName, "Serena.slnx")))
+            {
                 return directory.FullName;
+            }
         }
 
         throw new InvalidOperationException($"repository root not found above {AppContext.BaseDirectory}");
@@ -191,7 +199,9 @@ sealed class ProxySession : IAsyncDisposable
         var path = Path.Combine(RepositoryRoot(), "proxy", "SerenaMcpProxy", "bin", configuration, "net10.0", "serena-mcp-proxy.exe");
 
         if (!File.Exists(path))
+        {
             throw new FileNotFoundException($"the proxy is not built: {path}");
+        }
 
         return path;
     }

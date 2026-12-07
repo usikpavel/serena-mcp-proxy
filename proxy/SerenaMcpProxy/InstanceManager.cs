@@ -125,7 +125,9 @@ static class InstanceManager
 
         log.LogInformation("RUN {Exe} {Arguments}", exe, arguments);
         if (environment.TryGetValue("SERENA_CSHARP_SOLUTIONS", out var scope))
+        {
             log.LogInformation("solution scope: {Scope}", scope);
+        }
 
         // The server is launched through cmd with output redirected to files and through ShellExecute: this
         // way it does not inherit our handles. Otherwise (a) exiting a CLI command breaks the server output

@@ -192,7 +192,9 @@ public sealed class SessionRestartTests
             CreateNoWindow = true,
         };
         foreach (var argument in new[] { "--transport", "http", "--port", port.ToString(), "--root", root, "--self-nudge", "off" })
+        {
             startInfo.ArgumentList.Add(argument);
+        }
         startInfo.Environment["SERENA_PROXY_LOG"] = logPath;
 
         var process = Process.Start(startInfo)

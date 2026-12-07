@@ -42,11 +42,15 @@ public sealed class ArgumentsBoundaryTests
             var text = result["content"]!.AsArray()[0]!["text"]!.GetValue<string>();
 
             if (result["isError"]?.GetValue<bool>() ?? false)
+            {
                 throw new InvalidOperationException($"{item.Title}: the proxy refused: {text}");
+            }
 
             var health = JsonNode.Parse(text)!.AsObject();
             if (health["proxy"] is null)
+            {
                 throw new InvalidOperationException($"{item.Title}: no proxy state in the answer: {text}");
+            }
         }
 
         Assert.Contains("REPRO21-2", proxy.LogText);
