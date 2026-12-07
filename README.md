@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.usikpavel/serena-mcp-proxy -->
 
+**English** | [Русский](README.ru.md)
+
 An MCP proxy and instance manager for [Serena.DotNet](https://github.com/d-german/serena-dotnet): one Serena instance per project or worktree, stdio and streamable HTTP transports, and commands to inspect, stop and restart instances.
 
 > **Status: 0.1.0-preview.1.** Windows-only MVP. The CLI and the tool surface may change before 1.0.
@@ -17,13 +19,36 @@ MCP clients start one server process per client. A code-aware agent needs a Sere
 - an instance started by the proxy dies with the proxy (Windows job object);
 - `serena_health` tells the agent whether the instance for a directory is ready or still starting.
 
+## Why the .NET backend
+
+The proxy does not drive the Python Serena: it embeds [Serena.DotNet](https://github.com/d-german/serena-dotnet), a .NET implementation of the same agent-facing tool surface. This choice is part of the product, not an implementation detail:
+
+- **One runtime.** The proxy and the backend are C#/.NET; there is no Python, `uv` or `uvx` in the install or in the process tree.
+- **Fewer processes, less memory.** One backend instance is shared by every client and every call for a root, instead of one Python server (plus its language-server children) per client.
+- **Faster start and calls.** The C# path does not pay for a Python interpreter and a package environment, and the calls stay inside one process pool; Roslyn and the .NET runtime are the native stack for C#.
+- **One language to manage.** Instance lifecycle (WMI process scan, Windows job objects, `taskkill`), HTTP transport, logging and tooling are written in the same language as the backend, so the proxy manages it directly and can grow without a second ecosystem.
+- **One protocol, no fallbacks.** The proxy speaks MCP to clients and MCP over streamable HTTP to the backend; there are no alternate backends or degraded modes.
+
+The original Serena ([oraios/serena](https://github.com/oraios/serena), Python) remains the reference implementation; use it for breadth and maturity. This project targets the .NET-first case.
+
 ## Requirements
 
 - Windows 10 or 11 (the MVP uses WMI, job objects and `taskkill`).
 - .NET 10 SDK for `dnx`, or the .NET 10 runtime for a `dotnet tool` install.
-- No separate Serena install, Python, `uv` or `uvx`: the backend is embedded.
+
+*The backend is embedded: there is no separate Serena install, no Python, `uv` or `uvx`.*
 
 ## Install
+
+Three ways to run the same tool; the binary and the embedded backend are identical, only versioning and launch differ.
+
+| Mode | Command | Version pinned by | Best for |
+|---|---|---|---|
+| `dnx` (one-off) | `dnx SerenaMcpProxy@0.1.0-preview.1 --yes` | the command / MCP config | MCP clients that can run `dnx`; no install step |
+| Global tool | `dotnet tool install -g SerenaMcpProxy --version 0.1.0-preview.1` | the machine | one version for every project on the machine; `serena-mcp-proxy` on PATH |
+| Local tool | `dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1` with a tool manifest | the repository | version pinned in git and reproduced by `dotnet tool restore`; run with `dotnet tool run serena-mcp-proxy` |
+
+All three resolve the same NuGet package (with `tools/net10.0/any/backend/`) and run the same command. The tool is not global-only: nothing in it requires a global install or machine-wide state.
 
 One-off run with `dnx` (no global install):
 
@@ -45,6 +70,8 @@ dotnet new tool-manifest # if the repository has no .config/dotnet-tools.json ye
 dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1
 dotnet tool restore
 ```
+
+With a local tool, the MCP client starts `dotnet tool run serena-mcp-proxy` with the repository as the working directory (or uses the absolute path to the local tool shim).
 
 ## MCP client configuration
 
@@ -91,6 +118,8 @@ In HTTP mode the default root is only a fallback. **Every `tools/call` must carr
 ```
 
 Without `root` the proxy refuses the call and explains what to pass. The first call in a new root may answer "the instance is still starting - retry the call"; repeat it after a few seconds, or call `serena_health` first.
+
+`--solution` is optional. Without it the backend discovers the solution in the root; pass it when the root contains several solutions or you need a fixed C# scope.
 
 ## Commands
 
