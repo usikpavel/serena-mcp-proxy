@@ -43,7 +43,7 @@ public static class Program
         var toolRegistry = BuildToolRegistry(agent, loggerFactory);
         agent.SetToolRegistry(toolRegistry);
 
-        // HTTP mode is chosen by the launcher (Tools/serena-server ensure), so the proxy reaches
+        // HTTP mode is chosen by the launcher, so the proxy reaches
         // the instance the same way it reaches oraios/serena; stdio stays the default.
         if (IsHttpTransport(transport))
         {
@@ -203,7 +203,7 @@ public static class Program
     /// <summary>
     /// Serves MCP over streamable HTTP on the loopback interface. The endpoint is
     /// <c>POST /mcp</c> with the session in the <c>Mcp-Session-Id</c> header — the same shape
-    /// oraios/serena exposes, so Tools/serena-proxy needs no change on the client side.
+    /// oraios/serena exposes, so a proxy needs no change on the client side.
     /// </summary>
     private static async Task RunHttpServerAsync(
         SerenaAgent agent,
