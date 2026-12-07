@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>serena-proxy</AssemblyName>
+    <RootNamespace>SerenaProxy</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!-- NuGet tool package: run through dnx or install with `dotnet tool install -g SerenaProxy`. -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>serena-proxy</ToolCommandName>
+    <PackageId>SerenaProxy</PackageId>
+    <Version>0.1.0-preview.1</Version>
+    <Authors>serena-proxy contributors</Authors>
+    <Description>MCP proxy and instance manager for the Serena .NET code agent: one Serena instance per project or worktree, stdio and streamable HTTP transports, and commands to inspect and stop instances.</Description>
+    <PackageTags>mcp;mcp-server;serena;dotnet-tool;roslyn;code-search;ai-agents</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Both package types: a .NET tool that is also an MCP server (.NET 10 adds DotnetTool automatically). -->
+    <PackageType>McpServer</PackageType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!-- Instance management uses WMI (process and port scan), hence System.Management. -->
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
+    <PackageReference Include="System.CommandLine" Version="2.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!--
+    The package embeds the Serena backend under tools/net10.0/any/backend/: the proxy starts it from
+    AppContext.BaseDirectory/backend/serena.exe. The backend is published as part of `dotnet pack`, so a
+    packaged tool needs no checked-in binaries. For a development build pass the backend-exe option instead.
+  -->
+  <PropertyGroup>
+    <BackendProject>$(MSBuildThisFileDirectory)..\..\src\Serena.Cli\Serena.Cli.csproj</BackendProject>
+    <BackendPublishDir>$(MSBuildThisFileDirectory)..\..\artifacts\backend\</BackendPublishDir>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeBackendInPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="PublishBackend" BeforeTargets="IncludeBackendInPackage">
+    <MSBuild Projects="$(BackendProject)" Targets="Publish"
+             Properties="Configuration=Release;PublishDir=$(BackendPublishDir);SelfContained=false" />
+  </Target>
+
+  <Target Name="IncludeBackendInPackage" DependsOnTargets="PublishBackend">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(BackendPublishDir)**/*">
+        <PackagePath>tools/net10.0/any/backend/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+</Project>
