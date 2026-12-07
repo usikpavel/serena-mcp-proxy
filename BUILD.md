@@ -1,70 +1,52 @@
-# Serena .NET — Build & Publish Scripts
+# Build and publish
 
-## Quick Build
+## Build
+
 ```bash
-dotnet build Serena.slnx
+dotnet build Serena.slnx -c Release
 ```
 
-## Run Tests
+The solution includes the Serena.DotNet backend and the proxy. If your machine defines the `PLATFORM` environment variable, clear it first (`$env:PLATFORM=""`); otherwise the output goes to `bin/<platform>/`.
+
+## Tests
+
+Fast tests (no live Serena instance):
+
 ```bash
-dotnet test Serena.slnx
+dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --filter "Category!=Slow"
 ```
 
-## Publish Single-File Executable
+Slow tests (start a real instance, about 1 GB of memory):
 
-### Windows (x64)
+```bash
+dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --filter "Category=Slow"
+```
+
+## Pack the tool
+
+```bash
+dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release -o artifacts
+```
+
+The result is `artifacts/SerenaMcpProxy.<version>.nupkg` (plus `.snupkg`). The pack target publishes `Serena.Cli` and embeds it under `tools/net10.0/any/backend/`.
+
+## Verify the package
+
+```bash
+dotnet tool install --tool-path .tools-test SerenaMcpProxy --add-source artifacts --version 0.1.0-preview.1
+.tools-test/serena-mcp-proxy.exe --help
+```
+
+Check the archive layout:
+
+```bash
+tar -tf artifacts/SerenaMcpProxy.0.1.0-preview.1.nupkg
+```
+
+## Publish a single-file backend (upstream scenario)
+
 ```bash
 dotnet publish src/Serena.Cli/Serena.Cli.csproj -c Release -r win-x64
 ```
 
-### Linux (x64)
-```bash
-dotnet publish src/Serena.Cli/Serena.Cli.csproj -c Release -r linux-x64
-```
-
-### macOS (Apple Silicon)
-```bash
-dotnet publish src/Serena.Cli/Serena.Cli.csproj -c Release -r osx-arm64
-```
-
-### macOS (Intel)
-```bash
-dotnet publish src/Serena.Cli/Serena.Cli.csproj -c Release -r osx-x64
-```
-
-The output is a single self-contained executable at:
-```
-src/Serena.Cli/bin/Release/net10.0/<rid>/publish/serena[.exe]
-```
-
-## MCP Client Configuration
-
-### Claude Desktop (claude_desktop_config.json)
-```json
-{
-  "mcpServers": {
-    "serena": {
-      "command": "/path/to/serena",
-      "args": ["serve"]
-    }
-  }
-}
-```
-
-### GitHub Copilot (settings.json)
-```json
-{
-  "mcp": {
-    "servers": {
-      "serena": {
-        "command": "/path/to/serena",
-        "args": ["serve"]
-      }
-    }
-  }
-}
-```
-
-## Prerequisites
-- .NET 10 SDK (for building only — published binary is self-contained)
-- Language servers for target languages (e.g., pyright, typescript-language-server, rust-analyzer, gopls, csharp-ls)
+The output is a single-file executable under `src/Serena.Cli/bin/Release/net10.0/win-x64/publish/`.

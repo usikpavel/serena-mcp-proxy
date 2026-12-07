@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-test-pack:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,19 +19,25 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-          dotnet-quality: 'preview'
-
-      - name: Restore
-        run: dotnet restore
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build Serena.slnx --configuration Release
 
-      - name: Test
-        run: dotnet test --configuration Release --no-build --nologo --verbosity minimal
+      - name: Fast tests
+        run: dotnet test Serena.slnx --configuration Release --no-build --filter "Category!=Slow"
 
-      - name: Pack
-        run: dotnet pack src/Serena.Cli/Serena.Cli.csproj --configuration Release --no-build --output nupkg
+      - name: Pack the tool
+        run: dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj --configuration Release --output nupkg
+
+      - name: Verify package layout
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem nupkg -Filter SerenaMcpProxy.*.nupkg | Select-Object -First 1
+          if (-not $package) { throw 'No SerenaMcpProxy nupkg found' }
+          $entries = tar -tf $package.FullName
+          if (-not ($entries -contains 'tools/net10.0/any/backend/serena.exe')) { throw 'backend/serena.exe is missing from the package' }
+          if (-not ($entries -contains 'tools/net10.0/any/serena-mcp-proxy.dll')) { throw 'the proxy assembly is missing from the package' }
+          if (-not ($entries -contains '.mcp/server.json')) { throw '.mcp/server.json is missing from the package' }
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4

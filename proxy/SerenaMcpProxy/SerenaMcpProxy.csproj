@@ -11,11 +11,17 @@
     <ToolCommandName>serena-mcp-proxy</ToolCommandName>
     <PackageId>SerenaMcpProxy</PackageId>
     <Version>0.1.0-preview.1</Version>
-    <Authors>serena-mcp-proxy contributors</Authors>
+    <Authors>usikpavel</Authors>
     <Description>MCP proxy and instance manager for the Serena .NET code agent: one Serena instance per project or worktree, stdio and streamable HTTP transports, and commands to inspect and stop instances.</Description>
     <PackageTags>mcp;mcp-server;mcp-proxy;serena;dotnet-tool;roslyn;code-search;ai-agents</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/usikpavel/serena-mcp-proxy</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/usikpavel/serena-mcp-proxy</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReleaseNotes>https://github.com/usikpavel/serena-mcp-proxy/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <!-- Both package types: a .NET tool that is also an MCP server (.NET 10 adds DotnetTool automatically). -->
     <PackageType>McpServer</PackageType>
     <IncludeSymbols>true</IncludeSymbols>
@@ -29,11 +35,14 @@
     <PackageReference Include="System.Management" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
     <PackageReference Include="System.CommandLine" Version="2.0.15" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.ru.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\.mcp\server.json" Pack="true" PackagePath=".mcp/" />
   </ItemGroup>
 
   <!--

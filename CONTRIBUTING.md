@@ -1,44 +1,42 @@
-# Contributing to Serena.DotNet
+# Contributing
 
-Thanks for considering a contribution. This project is small and opinionated; the easiest way to be effective is to read [README.md](README.md) and [CHANGELOG.md](CHANGELOG.md) first, then open an issue to discuss the change before sending a PR.
+Thanks for taking the time to contribute.
 
-## Development setup
+## Scope
+
+- This repository is a proxy and instance manager for Serena.DotNet. Backend behavior belongs upstream ([d-german/serena-dotnet](https://github.com/d-german/serena-dotnet)); changes here should be about the proxy, packaging, or the embedded backend pin.
+- Windows is the supported platform for the 0.1 line.
+
+## Development
+
+Requirements: Windows 10 or 11, .NET 10 SDK.
 
 ```bash
-git clone https://github.com/d-german/serena-dotnet.git
-cd serena-dotnet
-dotnet build
-dotnet test
+dotnet build Serena.slnx -c Release
+dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --filter "Category!=Slow"
 ```
 
-Requires the **.NET 10 SDK** (preview channel until .NET 10 GA).
+Slow tests start a real Serena instance (about 1 GB of memory and a cold start of a few seconds to a minute):
 
-## Test discipline
+```bash
+dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --filter "Category=Slow"
+```
 
-- All PRs must keep `dotnet test` green.
-- New behavior needs a regression test. Look at existing tests under `tests/Serena.Core.Tests/` for patterns.
-- Avoid changes that lower test count.
+Packaging:
 
-## Code conventions
+```bash
+dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release -o artifacts
+```
 
-- Follow the existing SOLID + Railway-Oriented patterns (`Result<T>` from `CSharpFunctionalExtensions` for fallible operations).
-- Target cyclomatic complexity ≤ 5 per method; refactor into helpers when it climbs.
-- Don't add error handling for scenarios that can't happen — validate at boundaries only.
-- File edits: never use raw `File.WriteAllText`; route through `Serena.Core.Editor.FileWriteGate.WriteAllTextAsync` so BOM preservation and write-serialization stay consistent.
-- Tools: derive from `ToolBase`, declare parameters with the PascalCase `ToolParameter` record, and apply attributes (`[CanEdit]`, `[NoActiveProjectRequired]`, `[OptionalTool]`, `[SymbolicRead]`) where appropriate.
-- Read-only/symbol tools must call `RequireReadOnlyRetrieverAsync` so the cache-first lazy-LSP fast path applies.
+If your machine defines the `PLATFORM` environment variable, clear it before building; otherwise the output goes to `bin/<platform>/`.
 
-## Releasing (maintainer-only)
+## Pull requests
 
-1. Bump `<Version>` in `src/Serena.Cli/Serena.Cli.csproj`.
-2. Update [CHANGELOG.md](CHANGELOG.md).
-3. Commit + tag: `git tag vX.Y.Z && git push --tags`.
-4. The `release.yml` workflow packs and pushes to nuget.org using the `NUGET_API_KEY` secret.
+- Keep one change per pull request; describe the behavior and the test that proves it.
+- Add or update tests for behavior changes. A bug fix comes with a test that fails before it.
+- Do not include internal task numbers, private paths, or credentials.
+- Update `CHANGELOG.md` for user-visible changes and `UPSTREAM.md` when the backend pin moves.
 
-## Reporting issues
+## License
 
-Include:
-- `serena-dotnet --version`
-- The MCP client and its version
-- The relevant slice of stderr (Serena logs to stderr; stdout is reserved for JSON-RPC)
-- Repro steps or, ideally, a minimal failing repo
+By contributing, you agree that your contributions are licensed under the MIT License.
