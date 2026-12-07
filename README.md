@@ -21,19 +21,7 @@ The proxy keeps one Serena per project (or worktree). The `root` argument of eac
 - the proxy starts processes itself and stops them when it exits (Windows job object);
 - `serena_health` answers whether the process for a folder is ready or still starting.
 
-## How it differs from SerenaPool
-
-[SerenaPool](https://github.com/QyQj/serena-pool) solves a similar problem: one Serena per project for many MCP clients. The difference is in the backend, the interface and the transport.
-
-| | serena-mcp-proxy | SerenaPool |
-|---|---|---|
-| Serena backend | Serena.DotNet (C#), built into the package; no Python or `uv` | Python Serena; `serena` and `uv` must be in `PATH` |
-| What a client gets | Serena's own tools, passed through unchanged | an isolated Serena REPL session per caller |
-| MCP transport | stdio or streamable HTTP; one HTTP proxy serves many agents | stdio for MCP clients; HTTP is used by its dashboard |
-| Routing | `root` in every call; one proxy can serve several worktrees | a lease per `workdir` inside one pool |
-| Platforms | Windows (MVP) | Windows, Linux, macOS |
-
-In short: SerenaPool shares Python REPL workers. This project exposes the backend's own tools on a .NET stack and can serve many agents through one HTTP proxy.
+A similar problem is solved by [SerenaPool](https://github.com/QyQj/serena-pool): it shares Python Serena REPL workers between clients. Our proxy works differently: it gives clients Serena's own tools on a .NET backend and can serve many agents through one HTTP proxy.
 
 ## Why the .NET backend
 
