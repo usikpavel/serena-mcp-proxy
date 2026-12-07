@@ -12,12 +12,14 @@ Serena itself is [oraios/serena](https://github.com/oraios/serena) by Oraios AI.
 
 ## Why a proxy
 
-MCP clients start one server process per client. A code-aware agent needs a Serena instance per project (or worktree), and starting a cold Roslyn workspace for every client is slow and memory-hungry. The proxy keeps one instance per normalized root and routes every call by the `root` argument:
+Every MCP client starts its own server process. Without a proxy that means every client starts its own Serena — a heavy process with Roslyn and language servers. Several clients on one project mean several copies, each using memory and starting slowly.
 
-- one entry point for many clients (stdio, or one streamable HTTP server);
-- instances are reused across calls and agents;
-- an instance started by the proxy dies with the proxy (Windows job object);
-- `serena_health` tells the agent whether the instance for a directory is ready or still starting.
+The proxy keeps it simple: one Serena per project (or worktree), and the `root` argument of each call decides which one gets the request.
+
+- several clients and agents share one Serena per directory;
+- the first start happens once, and later calls go to the already warm instance;
+- the proxy starts instances itself and stops them when it exits (Windows job object);
+- `serena_health` says whether the instance for a directory is ready or still starting.
 
 ## Why the .NET backend
 
