@@ -9,6 +9,9 @@ All notable changes to this project are documented in this file. The format is b
 - .NET 11 baseline: `StartDetached`, `StandardOutputHandle`/`StandardErrorHandle` and `KillOnParentExit` replace `cmd start`, shell redirection and the Win32 job object.
 - Language servers are started with `KillOnParentExit`, so they die with the backend even on a hard kill.
 - Package path is `tools/net11.0/any/backend/`; .NET 11 SDK is required.
+- Linux x64 support: a per-user instance registry replaces the WMI scan; the backend is started as `dotnet serena.dll`.
+- macOS is not supported: `KillOnParentExit` has no macOS implementation.
+- Upgrade note: instances started by `0.1.0-preview.1` are not in the new registry; stop them with the old version (`serena-mcp-proxy stop --all`) before updating.
 
 ## [0.1.0-preview.1] - 2026-12-07
 

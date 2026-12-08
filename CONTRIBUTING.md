@@ -5,11 +5,11 @@ Thanks for taking the time to contribute.
 ## Scope
 
 - This repository is a proxy and instance manager for Serena.DotNet. Backend behavior belongs upstream ([d-german/serena-dotnet](https://github.com/d-german/serena-dotnet)); changes here should be about the proxy, packaging, or the embedded backend pin.
-- Windows is the supported platform for the 0.1 line.
+- Windows 10/11 and Linux x64 are supported. macOS is not supported.
 
 ## Development
 
-Requirements: Windows 10 or 11, .NET 11 SDK. macOS is not supported: parent-exit cleanup is unavailable there.
+Requirements: Windows 10/11 or Linux x64, .NET 11 SDK. macOS is not supported: parent-exit cleanup is unavailable there.
 
 ```bash
 dotnet build Serena.slnx -c Release

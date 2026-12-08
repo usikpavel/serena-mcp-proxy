@@ -16,4 +16,7 @@ static class StatePaths
     public static string ProxyLog => Path.Combine(Logs, "serena-mcp-proxy.log");
 
     public static string CliLog => Path.Combine(Logs, "serena-mcp-proxy-cli.log");
+
+    /// <summary>Instance registry: the single source of truth for live instances on every platform.</summary>
+    public static string InstanceState => Path.Combine(Root, "instances.json");
 }

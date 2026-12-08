@@ -214,8 +214,8 @@ static class Commands
         if (dead.Count == 0) { Console.WriteLine($"OK nothing to remove: every path in {path} exists on disk"); return 0; }
 
         var liveByRoot = InstanceManager.Scan(log)
-            .GroupBy(instance => instance.Root, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+            .GroupBy(instance => instance.Root, InstanceStore.RootComparer)
+            .ToDictionary(group => group.Key, group => group.First(), InstanceStore.RootComparer);
 
         foreach (var entry in dead)
         {

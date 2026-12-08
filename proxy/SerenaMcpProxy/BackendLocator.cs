@@ -1,9 +1,9 @@
 namespace SerenaMcpProxy;
 
 /// <summary>
-/// Where the Serena backend executable lives. In the tool package it is embedded next to the proxy:
-/// <c>tools/net11.0/any/backend/serena.exe</c>, so <c>AppContext.BaseDirectory/backend/serena.exe</c> is the
-/// default. For a development build, --backend-exe points at a local Serena build instead.
+/// Where the Serena backend lives. In the tool package it is the portable managed DLL:
+/// <c>tools/net11.0/any/backend/serena.dll</c>, started with <c>dotnet</c>; this works on Windows and Linux.
+/// For a development build, --backend-exe points at an executable or at a DLL.
 /// </summary>
 static class BackendLocator
 {
@@ -13,21 +13,27 @@ static class BackendLocator
     public static void Use(string? path) =>
         _explicit = string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
 
-    /// <summary>The backend path for logs and messages; unlike <see cref="Exe"/> it does not check the file.</summary>
-    public static string Description =>
-        _explicit ?? Path.Combine(AppContext.BaseDirectory, "backend", "serena.exe");
+    /// <summary>The backend path for logs and messages; unlike <see cref="Launch"/> it does not check the file.</summary>
+    public static string Description => _explicit ?? PackagedDll;
 
-    /// <summary>The backend executable; a missing file is a hard error before an instance is started.</summary>
-    public static string Exe
+    static string PackagedDll => Path.Combine(AppContext.BaseDirectory, "backend", "serena.dll");
+
+    /// <summary>The launch target: file name, prefix arguments and the path for logs.</summary>
+    public static (string FileName, string PrefixArguments, string Description) Launch
     {
         get
         {
-            var exe = Description;
-            if (File.Exists(exe)) { return exe; }
+            var target = Description;
+            if (!File.Exists(target))
+            {
+                throw new SerenaException(_explicit is null
+                    ? $"backend not found: {target} - the tool package ships it; for a development build pass --backend-exe"
+                    : $"backend not found: {target} (--backend-exe)");
+            }
 
-            throw new SerenaException(_explicit is null
-                ? $"backend not found: {exe} - the tool package ships it; for a development build pass --backend-exe"
-                : $"backend not found: {exe} (--backend-exe)");
+            return target.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
+                ? ("dotnet", $"\"{target}\"", target)
+                : (target, string.Empty, target);
         }
     }
 }

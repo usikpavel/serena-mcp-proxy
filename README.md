@@ -6,7 +6,7 @@
 
 A small proxy for [Serena.DotNet](https://github.com/d-german/serena-dotnet). It keeps one Serena running per project (or worktree), lets many MCP clients share it, and can show, stop and restart those processes.
 
-> **Status: 0.1.0-preview.1.** Windows only for now. Commands and tool names may change before 1.0.
+> **Status: 0.1.0-preview.1.** Windows 10/11 and Linux x64. Commands and tool names may change before 1.0.
 
 Serena is the original project by Oraios AI: [oraios/serena](https://github.com/oraios/serena). This project is not part of it. The package includes [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — a separate .NET version of Serena, not a fork of the Python code.
 
@@ -18,7 +18,7 @@ The `root` argument of each call says which folder gets the request.
 
 - many clients and agents share one Serena per folder;
 - the first start happens once; later calls go to the already warm process;
-- the proxy starts processes itself and stops them when it exits (Windows job object);
+- the proxy starts processes itself and stops them when it exits (KillOnParentExit: job object on Windows, PR_SET_PDEATHSIG on Linux);
 - `serena_health` answers whether the process for a folder is ready or still starting.
 
 A similar problem is solved by [SerenaPool](https://github.com/QyQj/serena-pool): it shares Python Serena REPL workers between clients. Our proxy works differently: it gives clients Serena's own tools on a .NET backend and can serve many agents through one HTTP proxy.
@@ -36,7 +36,7 @@ The original Serena ([oraios/serena](https://github.com/oraios/serena), Python) 
 
 ## Requirements and limitations
 
-- Windows 10 or 11. The first version uses Windows tools for process management: WMI, job objects and `taskkill`.
+- Windows 10/11 or Linux x64. Process management uses .NET 11 APIs; the per-user instance registry replaces WMI.
 - .NET 11 SDK: it provides both `dnx` and the `dotnet tool` commands.
 - macOS is not supported: .NET 11 `KillOnParentExit` has no macOS implementation, so instances cannot be guaranteed to die with the proxy.
 - The backend is inside the package: Serena.DotNet. No separate Serena install; `--backend-exe` is for development, not a second supported backend.
@@ -152,7 +152,7 @@ Logs: `%LOCALAPPDATA%\serena-mcp-proxy\logs` (process logs in `instances`).
 
 - **Pool.** The key is the full folder path; the value is a client to the running process. Calls for one folder share the process; different folders do not interfere.
 - **Transports.** stdio: every client starts its own proxy; the session folder comes from `roots/list`. HTTP: one process serves every client; every call is routed by its own `root`.
-- **Lifecycle.** In HTTP mode the proxy joins an anonymous Windows job object. Its processes (and their child processes) die with the proxy, even on a hard kill. `stop` and `restart` work from the command line too.
+- **Lifecycle.** Server-started instances use `KillOnParentExit`: a job object on Windows, `PR_SET_PDEATHSIG` on Linux. Language servers get the same flag. They die with the proxy, even on a hard kill. `stop` and `restart` work from the command line too.
 - **Tools.** The list of Serena tools is read once and kept in memory. The proxy adds `root` to every tool schema and adds its own `serena_health`.
 - **Cancellation and errors.** `notifications/cancelled` cancels the matching request. A missing or wrong `root`, arguments that are not an object, and typos in a tool name get a clear proxy message. A path from another folder gets a note in the answer.
 

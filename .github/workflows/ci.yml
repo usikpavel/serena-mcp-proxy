@@ -35,7 +35,7 @@ jobs:
           $package = Get-ChildItem nupkg -Filter SerenaMcpProxy.*.nupkg | Select-Object -First 1
           if (-not $package) { throw 'No SerenaMcpProxy nupkg found' }
           $entries = tar -tf $package.FullName
-          if (-not ($entries -contains 'tools/net11.0/any/backend/serena.exe')) { throw 'backend/serena.exe is missing from the package' }
+          if (-not ($entries -contains 'tools/net11.0/any/backend/serena.dll')) { throw 'backend/serena.dll is missing from the package' }
           if (-not ($entries -contains 'tools/net11.0/any/serena-mcp-proxy.dll')) { throw 'the proxy assembly is missing from the package' }
           if (-not ($entries -contains '.mcp/server.json')) { throw '.mcp/server.json is missing from the package' }
 
@@ -43,5 +43,42 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nupkg
+          path: nupkg/*.nupkg
+          retention-days: 14
+
+  build-test-pack-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # required for SourceLink
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        run: dotnet build Serena.slnx --configuration Release
+
+      - name: Fast tests
+        run: dotnet test Serena.slnx --configuration Release --no-build --filter "Category!=Slow"
+
+      - name: Pack the tool
+        run: dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj --configuration Release --output nupkg
+
+      - name: Verify package layout
+        shell: bash
+        run: |
+          package=$(ls nupkg/SerenaMcpProxy.*.nupkg | head -n 1)
+          entries=$(tar -tf "$package")
+          echo "$entries" | grep -qx 'tools/net11.0/any/backend/serena.dll'
+          echo "$entries" | grep -qx 'tools/net11.0/any/serena-mcp-proxy.dll'
+          echo "$entries" | grep -qx '.mcp/server.json'
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nupkg-linux
           path: nupkg/*.nupkg
           retention-days: 14

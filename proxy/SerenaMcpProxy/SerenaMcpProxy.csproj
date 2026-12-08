@@ -30,9 +30,7 @@
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
-  <!-- Instance management uses WMI (process and port scan), hence System.Management. -->
   <ItemGroup>
-    <PackageReference Include="System.Management" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
     <PackageReference Include="System.CommandLine" Version="2.0.15" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401" PrivateAssets="All" />
@@ -47,8 +45,9 @@
 
   <!--
     The package embeds the Serena backend under tools/net11.0/any/backend/: the proxy starts it from
-    AppContext.BaseDirectory/backend/serena.exe. The backend is published as part of `dotnet pack`, so a
-    packaged tool needs no checked-in binaries. For a development build pass the backend-exe option instead.
+    AppContext.BaseDirectory/backend/serena.dll, started with `dotnet`. The backend is published as part of
+    `dotnet pack`, so a packaged tool needs no checked-in binaries. For a development build pass the
+    backend-exe option instead.
   -->
   <PropertyGroup>
     <BackendProject>$(MSBuildThisFileDirectory)..\..\src\Serena.Cli\Serena.Cli.csproj</BackendProject>

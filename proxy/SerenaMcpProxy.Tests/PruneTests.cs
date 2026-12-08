@@ -72,6 +72,8 @@ public sealed class PruneTests
     [Trait("Category", "Slow")]
     public async Task PruneStopsInstanceOfDeletedJunctionRoot()
     {
+        if (!OperatingSystem.IsWindows()) { return; } // junctions and mklink are Windows-only
+
         var sandbox = Path.Combine(Path.GetTempPath(), $"serena-prune-live-{Guid.NewGuid():N}");
         Directory.CreateDirectory(sandbox);
         var target = Path.Combine(sandbox, "target");

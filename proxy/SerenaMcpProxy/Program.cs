@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 using SerenaMcpProxy;
 using SerenaMcpProxy.Logging;
 
-// The proxy is Windows-only: WMI (System.Management), job objects, `Local\...` names. The assembly
-// attribute removes CA1416 warnings inside the project and warns anyone who calls it from another platform.
+// Windows and Linux are supported. macOS is not: .NET 11 KillOnParentExit has no macOS implementation.
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("linux")]
 
 // MCP proxy to Serena: one entry point for every directory.
 //
@@ -56,7 +56,7 @@ var rootOption = new Option<string?>("--root")
 };
 var backendOption = new Option<string?>("--backend-exe")
 {
-    Description = "Backend executable (default: backend/serena.exe next to the proxy; for a development build, a local Serena build).",
+    Description = "Backend executable or DLL (default: backend/serena.dll next to the proxy, started with dotnet; for a development build, a local Serena build).",
     Recursive = true,
 };
 var solutionOption = new Option<string?>("--solution")
@@ -84,6 +84,12 @@ Commands.AddSubcommands(rootCommand);
 // Without an action a command with subcommands requires a subcommand ("Required command was not provided"),
 // while the server starts by itself: an empty action is enough - the work goes on below, in the top-level flow
 rootCommand.SetAction(_ => 0);
+
+if (OperatingSystem.IsMacOS())
+{
+    Console.Error.WriteLine("serena-mcp-proxy: macOS is not supported: KillOnParentExit has no macOS implementation.");
+    return 1;
+}
 
 var parseResult = rootCommand.Parse(Environment.GetCommandLineArgs()[1..]);
 
@@ -220,7 +226,7 @@ static string? ToPath(string? uri)
 
         // Comate sends file:///d%3A/... (the colon is encoded), and LocalPath gives "/d:/..." - drop the
         // leading slash before the drive letter, otherwise the path is not recognized as a directory
-        if (path.Length > 2 && path[0] == '/' && path[2] == ':') { path = path[1..]; }
+        if (OperatingSystem.IsWindows() && path.Length > 2 && path[0] == '/' && path[2] == ':') { path = path[1..]; }
 
         return path;
     }
@@ -386,7 +392,8 @@ string? WarnIfForeignPath(string toolName, JsonObject? arguments, string root)
 
         try
         {
-            if (SerenaPool.Normalize(value).StartsWith(sessionKey, StringComparison.Ordinal)) { continue; }
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (SerenaPool.Normalize(value).StartsWith(sessionKey, comparison)) { continue; }
         }
         catch (ArgumentException) { continue; }
         catch (NotSupportedException) { continue; }
@@ -437,9 +444,8 @@ static bool LooksLikePathValue(string value) =>
     && !value.Contains('*') && !value.Contains('?');
 
 static bool LooksLikeAbsolutePath(string value) =>
-    value.Length > 2
-    && (char.IsLetter(value[0]) && value[1] == ':' && (value[2] == '\\' || value[2] == '/')
-        || value[0] == '\\' && value[1] == '\\');
+    Path.IsPathFullyQualified(value)
+    || (!OperatingSystem.IsWindows() && value.StartsWith('/'));
 
 // A string value of a node, or null when the node is not a string: this checks call argument integrity
 static string? AsString(JsonNode? node) =>
@@ -544,7 +550,8 @@ JsonObject HealthResult(string root)
 {
     var readiness = pool.GetReadiness(root);
     var instance = InstanceManager.Scan(log).FirstOrDefault(candidate =>
-        string.Equals(SerenaPool.Normalize(candidate.Root), SerenaPool.Normalize(root), StringComparison.OrdinalIgnoreCase));
+        string.Equals(SerenaPool.Normalize(candidate.Root), SerenaPool.Normalize(root),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
 
     var proxyInfo = new JsonObject
     {
