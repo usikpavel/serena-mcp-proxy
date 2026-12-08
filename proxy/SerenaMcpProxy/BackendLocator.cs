@@ -2,7 +2,7 @@ namespace SerenaMcpProxy;
 
 /// <summary>
 /// Where the Serena backend executable lives. In the tool package it is embedded next to the proxy:
-/// <c>tools/net10.0/any/backend/serena.exe</c>, so <c>AppContext.BaseDirectory/backend/serena.exe</c> is the
+/// <c>tools/net11.0/any/backend/serena.exe</c>, so <c>AppContext.BaseDirectory/backend/serena.exe</c> is the
 /// default. For a development build, --backend-exe points at a local Serena build instead.
 /// </summary>
 static class BackendLocator

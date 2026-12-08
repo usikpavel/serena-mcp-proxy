@@ -15,10 +15,10 @@ jobs:
         with:
           fetch-depth: 0  # required for SourceLink
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Build
         run: dotnet build Serena.slnx --configuration Release
@@ -35,8 +35,8 @@ jobs:
           $package = Get-ChildItem nupkg -Filter SerenaMcpProxy.*.nupkg | Select-Object -First 1
           if (-not $package) { throw 'No SerenaMcpProxy nupkg found' }
           $entries = tar -tf $package.FullName
-          if (-not ($entries -contains 'tools/net10.0/any/backend/serena.exe')) { throw 'backend/serena.exe is missing from the package' }
-          if (-not ($entries -contains 'tools/net10.0/any/serena-mcp-proxy.dll')) { throw 'the proxy assembly is missing from the package' }
+          if (-not ($entries -contains 'tools/net11.0/any/backend/serena.exe')) { throw 'backend/serena.exe is missing from the package' }
+          if (-not ($entries -contains 'tools/net11.0/any/serena-mcp-proxy.dll')) { throw 'the proxy assembly is missing from the package' }
           if (-not ($entries -contains '.mcp/server.json')) { throw '.mcp/server.json is missing from the package' }
 
       - name: Upload package artifact

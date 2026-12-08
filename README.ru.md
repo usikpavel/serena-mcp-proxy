@@ -35,7 +35,8 @@ Serena — оригинальный проект Oraios AI: [oraios/serena](http
 ## Требования и ограничения
 
 - Windows 10 или 11. Первая версия использует инструменты Windows для работы с процессами: WMI, job objects и `taskkill`.
-- .NET 10 SDK: в нём есть и `dnx`, и команды `dotnet tool`.
+- .NET 11 SDK: в нём есть и `dnx`, и команды `dotnet tool`.
+- macOS не поддерживается: у `KillOnParentExit` в .NET 11 нет реализации для macOS, поэтому гарантировать смерть инстансов вместе с прокси нельзя.
 - Бэкенд лежит внутри пакета: Serena.DotNet. Отдельно Serena ставить не нужно; `--backend-exe` — для разработки, а не второй поддерживаемый бэкенд.
 - Только локальная машина: прокси управляет локальными процессами и не является хостинговым или многопользовательским сервисом.
 
@@ -161,7 +162,7 @@ dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --
 dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release -o artifacts
 ```
 
-`dotnet pack` собирает `Serena.Cli` и кладёт его в `tools/net10.0/any/backend/`. Медленные тесты, проверка пакета и детали платформы: [BUILD.md](BUILD.md).
+`dotnet pack` собирает `Serena.Cli` и кладёт его в `tools/net11.0/any/backend/`. Медленные тесты, проверка пакета и детали платформы: [BUILD.md](BUILD.md).
 
 ## Лицензия
 

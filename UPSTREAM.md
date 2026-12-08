@@ -26,7 +26,7 @@ Upstream features we rely on and do not duplicate: `get_file_diagnostics`, `appl
 
 1. Fetch the upstream tag and rebase the proxy commits onto it; resolve conflicts in `Serena.Mcp/Program.cs` and the tool files.
 2. `dotnet build Serena.slnx -c Release`; run the fast proxy tests and the upstream test suite.
-3. `dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release` and verify `tools/net10.0/any/backend/` in the package.
+3. `dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release` and verify `tools/net11.0/any/backend/` in the package.
 4. Bump `<Version>` and `CHANGELOG.md`; record the new base commit in this file.
 
 ## Licensing

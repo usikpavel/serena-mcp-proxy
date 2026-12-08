@@ -191,6 +191,13 @@ public sealed class LanguageServerProcess : IAsyncDisposable
             psi.Environment[key] = value;
         }
 
+        // The language server is a child of the backend: this makes it die with the backend even on SIGKILL.
+        // KillOnParentExit is not supported on macOS; macOS is outside the supported platform scope.
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        {
+            psi.KillOnParentExit = true;
+        }
+
         _logger.LogInformation("Starting language server [{Language}]: {Command} {Args}",
             _language, command, arguments);
 

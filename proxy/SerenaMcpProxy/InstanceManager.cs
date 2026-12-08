@@ -101,7 +101,7 @@ static class InstanceManager
         return instances;
     }
 
-    public static Started Ensure(string root, ILogger log)
+    public static Started Ensure(string root, ILogger log, bool killOnParentExit = false)
     {
         var fullRoot = Path.GetFullPath(root);
         var instances = Scan(log);
@@ -129,35 +129,31 @@ static class InstanceManager
             log.LogInformation("solution scope: {Scope}", scope);
         }
 
-        // The server is launched through cmd with output redirected to files and through ShellExecute: this
-        // way it does not inherit our handles. Otherwise (a) exiting a CLI command breaks the server output
-        // stream, and (b) the calling CLI process waits for an inherited pipe to close and hangs while the
-        // server lives.
+        // StartDetached gives the instance its own session; standard handles write the logs without a shell.
+        // KillOnParentExit is set only for instances the server owns: a CLI `ensure` instance must survive the CLI.
+        using var outHandle = File.OpenHandle(outLog, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+        using var errHandle = File.OpenHandle(errLog, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+
         var startInfo = new ProcessStartInfo
         {
-            FileName = "cmd.exe",
-            Arguments = $"/c start \"\" /b \"{exe}\" {arguments} 1> \"{outLog}\" 2> \"{errLog}\"",
+            FileName = exe,
+            Arguments = arguments,
             WorkingDirectory = fullRoot,
-            UseShellExecute = true,
-            WindowStyle = ProcessWindowStyle.Hidden,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            StartDetached = true,
+            KillOnParentExit = killOnParentExit,
+            StandardOutputHandle = outHandle,
+            StandardErrorHandle = errHandle,
         };
+        foreach (var (key, value) in environment) { startInfo.Environment[key] = value; }
 
-        // ShellExecute cannot pass startInfo.Environment: variables are set in this process (the child
-        // inherits them), under a lock so parallel launches of different roots cannot swap each other's scope
-        lock (LaunchGate)
-        {
-            foreach (var (key, value) in environment) { Environment.SetEnvironmentVariable(key, value); }
-            if (Process.Start(startInfo) is null) { throw new SerenaException($"failed to start {exe}"); }
-        }
+        using var process = Process.Start(startInfo) ?? throw new SerenaException($"failed to start {exe}");
 
-        // The port opens quickly, so there is no reason to wait seconds: poll every 150 ms on the light
-        // listener list, and ask WMI once, when the port already listens. Returns the port owner pid (0 - unknown).
-        var pid = WaitReady(exe, port, errLog);
+        var pid = WaitReady(process, exe, port, errLog);
         log.LogInformation("start port={Port} pid={Pid} root={Root}", port, pid, fullRoot);
         return new Started(port, true);
     }
-
-    static readonly object LaunchGate = new();
 
     public static void Stop(string root, ILogger log)
     {
@@ -173,21 +169,21 @@ static class InstanceManager
     /// <summary>Kill an instance by pid: needed by `prune` - the root directory is gone while the process lives.</summary>
     public static void KillByPid(int pid, ILogger log)
     {
-        var startInfo = new ProcessStartInfo
+        try
         {
-            FileName = "taskkill.exe",
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-            Arguments = $"/PID {pid} /T /F",
-        };
-
-        using var process = Process.Start(startInfo) ?? throw new SerenaException("failed to start taskkill");
-        var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
-        process.WaitForExit(StopTimeoutMs);
-
-        log.LogInformation("taskkill /PID {Pid} /T /F -> {Trim}", pid, output.Trim());
+            using var process = Process.GetProcessById(pid);
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit(StopTimeoutMs);
+            log.LogInformation("kill pid={Pid} tree", pid);
+        }
+        catch (ArgumentException)
+        {
+            // Already gone - the goal is reached.
+        }
+        catch (Exception error) when (error is System.ComponentModel.Win32Exception or NotSupportedException or InvalidOperationException)
+        {
+            log.LogWarning("kill pid={Pid} failed ({Message})", pid, error.Message);
+        }
     }
 
     /// <summary>The launch command and environment variables for an instance.</summary>
@@ -221,47 +217,31 @@ static class InstanceManager
         return string.Join(';', paths);
     }
 
-    static int WaitReady(string exe, int port, string errLog)
+    static int WaitReady(Process process, string exe, int port, string errLog)
     {
         var deadline = Environment.TickCount64 + EnsureTimeoutMs;
         while (Environment.TickCount64 < deadline)
         {
             Thread.Sleep(PollIntervalMs);
 
-            // A light check: the listener list comes from kernel tables, without WMI on every step
-            if (!IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint => endpoint.Port == port)) { continue; }
-
-            // The port listens already: the owner pid is taken once from the port table
-            foreach (var (pid, own) in ReadPortTable(null).ListenByPid)
+            if (process.HasExited)
             {
-                if (own.Contains(port)) { return pid; }
+                var exitTail = File.Exists(errLog) ? string.Join(" | ", File.ReadLines(errLog).TakeLast(3)) : "log is empty";
+                throw new SerenaException($"server {exe} exited with code {process.ExitCode}: {exitTail}");
             }
 
-            return 0;
+            // A light check: the listener list comes from kernel tables.
+            if (IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint => endpoint.Port == port))
+            {
+                return process.Id;
+            }
         }
 
         var tail = File.Exists(errLog) ? string.Join(" | ", File.ReadLines(errLog).TakeLast(3)) : "log is empty";
         throw new SerenaException($"server {exe} did not open port {port} within {EnsureTimeoutMs / 1000} s: {tail}");
     }
 
-    static void KillTree(int pid, ILogger log)
-    {
-        try
-        {
-            using var process = Process.GetProcessById(pid);
-            process.Kill(entireProcessTree: true);
-            process.WaitForExit(StopTimeoutMs);
-        }
-        catch (ArgumentException)
-        {
-            // The process is gone already - the goal is reached
-        }
-        catch (Exception error) when (error is System.ComponentModel.Win32Exception or NotSupportedException or InvalidOperationException)
-        {
-            log.LogInformation("Process.Kill failed ({Message}) - stopping through taskkill", error.Message);
-            KillByPid(pid, log);
-        }
-    }
+    static void KillTree(int pid, ILogger log) => KillByPid(pid, log);
 
     static PortTable ReadPortTable(ILogger? log)
     {

@@ -16,8 +16,6 @@
     <PackageReference Include="SharpToken" Version="2.*" />
     <PackageReference Include="AngleSharp" Version="1.*" />
     <PackageReference Include="CSharpFunctionalExtensions" Version="3.*" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0-preview.*" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0-preview.*" />
     <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" Version="10.0.0-preview.*" />
   </ItemGroup>
 

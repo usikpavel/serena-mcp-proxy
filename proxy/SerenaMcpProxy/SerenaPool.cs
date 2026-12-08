@@ -123,7 +123,7 @@ sealed class SerenaPool
             // Starting an instance is a blocking call (it launches the server and waits for readiness up to
             // four minutes), so it is moved off the calling thread: otherwise the first call hangs inside
             // GetAsync and never reaches the readiness timeout, which looks like "the proxy is stuck" on a cold start
-            var instance = await Task.Run(() => InstanceManager.Ensure(root, _log));
+            var instance = await Task.Run(() => InstanceManager.Ensure(root, _log, killOnParentExit: true));
 
             var client = new SerenaClient(instance.Port, _log);
             await client.InitializeAsync();

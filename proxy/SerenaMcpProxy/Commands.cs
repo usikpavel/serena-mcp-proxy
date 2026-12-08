@@ -156,7 +156,7 @@ static class Commands
 
     static int Ensure(ILogger log, string root)
     {
-        var started = InstanceManager.Ensure(RequireRoot(root, "ensure"), log);
+        var started = InstanceManager.Ensure(RequireRoot(root, "ensure"), log, killOnParentExit: false);
         Console.WriteLine(started.StartedByProxy
             ? $"OK start port={started.Port} project={root}"
             : $"OK reuse port={started.Port} project={root}");
@@ -189,7 +189,7 @@ static class Commands
     {
         var target = RequireRoot(root, "restart");
         InstanceManager.Stop(target, log);
-        var started = InstanceManager.Ensure(target, log);
+        var started = InstanceManager.Ensure(target, log, killOnParentExit: false);
         Console.WriteLine($"OK restart port={started.Port} project={root}");
         return 0;
     }

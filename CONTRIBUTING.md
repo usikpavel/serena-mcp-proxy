@@ -9,7 +9,7 @@ Thanks for taking the time to contribute.
 
 ## Development
 
-Requirements: Windows 10 or 11, .NET 10 SDK.
+Requirements: Windows 10 or 11, .NET 11 SDK. macOS is not supported: parent-exit cleanup is unavailable there.
 
 ```bash
 dotnet build Serena.slnx -c Release

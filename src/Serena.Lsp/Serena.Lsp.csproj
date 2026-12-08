@@ -19,7 +19,6 @@
          уязвимость GHSA-qhrr-8q5h-9q3h: вложенные массивы переполняют лимит буфера). Держим явную
          ссылку на актуальную 2.5.x: иначе даунгрейд относительно транзитивной — NU1605 (warnings-as-errors). -->
     <PackageReference Include="MessagePack" Version="2.5.307" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0-preview.*" />
     <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" Version="10.0.0-preview.*" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10" />
     <!-- Pin the patched native SQLite bundle; 2.1.11 is affected by GHSA-2m69-gcr7-jv3q. -->

@@ -37,7 +37,8 @@ The original Serena ([oraios/serena](https://github.com/oraios/serena), Python) 
 ## Requirements and limitations
 
 - Windows 10 or 11. The first version uses Windows tools for process management: WMI, job objects and `taskkill`.
-- .NET 10 SDK: it provides both `dnx` and the `dotnet tool` commands.
+- .NET 11 SDK: it provides both `dnx` and the `dotnet tool` commands.
+- macOS is not supported: .NET 11 `KillOnParentExit` has no macOS implementation, so instances cannot be guaranteed to die with the proxy.
 - The backend is inside the package: Serena.DotNet. No separate Serena install; `--backend-exe` is for development, not a second supported backend.
 - Local machine only: the proxy manages local processes and is not a hosted or multi-user service.
 
@@ -163,7 +164,7 @@ dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --
 dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release -o artifacts
 ```
 
-The `dotnet pack` step builds `Serena.Cli` and puts it under `tools/net10.0/any/backend/`. Slow tests, package checks and platform details: [BUILD.md](BUILD.md).
+The `dotnet pack` step builds `Serena.Cli` and puts it under `tools/net11.0/any/backend/`. Slow tests, package checks and platform details: [BUILD.md](BUILD.md).
 
 ## License
 

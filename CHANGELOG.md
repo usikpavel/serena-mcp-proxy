@@ -2,13 +2,21 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- .NET 11 baseline: `StartDetached`, `StandardOutputHandle`/`StandardErrorHandle` and `KillOnParentExit` replace `cmd start`, shell redirection and the Win32 job object.
+- Language servers are started with `KillOnParentExit`, so they die with the backend even on a hard kill.
+- Package path is `tools/net11.0/any/backend/`; .NET 11 SDK is required.
+
 ## [0.1.0-preview.1] - 2026-12-07
 
 ### Added
 
 - MCP proxy to Serena with an instance pool keyed by project or worktree root; stdio and streamable HTTP transports; the `serena_health` tool.
 - Commands `status`, `ensure`, `stop`, `restart`, `prune`, `nudge`.
-- Embedded Serena.DotNet 0.7.2 backend inside the tool package (`tools/net10.0/any/backend/`), usable through `dnx` and `dotnet tool`.
+- Embedded Serena.DotNet 0.7.2 backend inside the tool package (`tools/net11.0/any/backend/`), usable through `dnx` and `dotnet tool`.
 - `--solution` C# scope, `--backend-exe` for development builds, per-user logs under `%LOCALAPPDATA%\serena-mcp-proxy`.
 - xUnit tests for the client/proxy boundary, CLI commands, HTTP mode and instance lifecycle.
 

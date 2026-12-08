@@ -28,7 +28,7 @@ dotnet test proxy/SerenaMcpProxy.Tests/SerenaMcpProxy.Tests.csproj -c Release --
 dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj -c Release -o artifacts
 ```
 
-The result is `artifacts/SerenaMcpProxy.<version>.nupkg` (plus `.snupkg`). The pack target publishes `Serena.Cli` and embeds it under `tools/net10.0/any/backend/`.
+The result is `artifacts/SerenaMcpProxy.<version>.nupkg` (plus `.snupkg`). The pack target publishes `Serena.Cli` and embeds it under `tools/net11.0/any/backend/`.
 
 ## Verify the package
 
@@ -49,4 +49,4 @@ tar -tf artifacts/SerenaMcpProxy.0.1.0-preview.1.nupkg
 dotnet publish src/Serena.Cli/Serena.Cli.csproj -c Release -r win-x64
 ```
 
-The output is a single-file executable under `src/Serena.Cli/bin/Release/net10.0/win-x64/publish/`.
+The output is a single-file executable under `src/Serena.Cli/bin/Release/net11.0/win-x64/publish/`.

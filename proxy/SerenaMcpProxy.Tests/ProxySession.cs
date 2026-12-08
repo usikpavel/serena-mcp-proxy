@@ -196,7 +196,7 @@ sealed class ProxySession : IAsyncDisposable
         var output = new DirectoryInfo(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
         var configuration = output.Parent?.Name
             ?? throw new InvalidOperationException($"cannot determine the build configuration: {AppContext.BaseDirectory}");
-        var path = Path.Combine(RepositoryRoot(), "proxy", "SerenaMcpProxy", "bin", configuration, "net10.0", "serena-mcp-proxy.exe");
+        var path = Path.Combine(RepositoryRoot(), "proxy", "SerenaMcpProxy", "bin", configuration, "net11.0", "serena-mcp-proxy.exe");
 
         if (!File.Exists(path))
         {

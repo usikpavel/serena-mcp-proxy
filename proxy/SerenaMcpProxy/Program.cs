@@ -87,6 +87,11 @@ rootCommand.SetAction(_ => 0);
 
 var parseResult = rootCommand.Parse(Environment.GetCommandLineArgs()[1..]);
 
+// Recursive options apply to CLI subcommands too: set them before a subcommand action runs.
+BackendLocator.Use(parseResult.GetValue(backendOption));
+InstanceManager.UseSolution(parseResult.GetValue(solutionOption));
+InstanceManager.UseFirstPort(parseResult.GetValue(firstPortOption));
+
 // A subcommand, `--help`/`--version` or a parse error: the library prints it and returns the exit code.
 // Help and version are actions, not parse errors: without this check the root command would silently start
 // the server instead of printing the help.
@@ -102,9 +107,6 @@ string transport = parseResult.GetValue(transportOption) ?? "stdio";
 int port = parseResult.GetValue(portOption);
 bool selfNudge = !string.Equals(parseResult.GetValue(selfNudgeOption), "off", StringComparison.OrdinalIgnoreCase);
 string? rootArgument = parseResult.GetValue(rootOption);
-BackendLocator.Use(parseResult.GetValue(backendOption));
-InstanceManager.UseSolution(parseResult.GetValue(solutionOption));
-InstanceManager.UseFirstPort(parseResult.GetValue(firstPortOption));
 
 var logPath = Environment.GetEnvironmentVariable("SERENA_PROXY_LOG") ?? StatePaths.ProxyLog;
 using var loggerFactory = ProxyLogFactory.Create(logPath, console: transport == "http");
@@ -864,13 +866,8 @@ async Task RunStdioAsync()
 
 if (transport == "http")
 {
-    // The proxy is the entry point and the instance owner: closing the IDE (killing the task) kills the
-    // instances together with it
-    using var job = ProcessJob.TryJoin(out var jobError);
-    if (job is null) { log.LogWarning("job object not created ({Error}): instances will outlive the proxy", jobError); }
-    else { log.LogInformation("job object: Serena instances are killed together with the proxy"); }
-
-    // A graceful exit (Ctrl+C in the task panel) stops own instances; a hard kill closes the job
+    // A graceful exit (Ctrl+C in the task panel) stops own instances. A hard kill is covered by
+    // KillOnParentExit on every instance the server starts.
     Console.CancelKeyPress += (_, args) =>
     {
         args.Cancel = true;

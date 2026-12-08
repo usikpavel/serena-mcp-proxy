@@ -46,7 +46,7 @@
   </ItemGroup>
 
   <!--
-    The package embeds the Serena backend under tools/net10.0/any/backend/: the proxy starts it from
+    The package embeds the Serena backend under tools/net11.0/any/backend/: the proxy starts it from
     AppContext.BaseDirectory/backend/serena.exe. The backend is published as part of `dotnet pack`, so a
     packaged tool needs no checked-in binaries. For a development build pass the backend-exe option instead.
   -->
@@ -64,7 +64,7 @@
   <Target Name="IncludeBackendInPackage" DependsOnTargets="PublishBackend">
     <ItemGroup>
       <TfmSpecificPackageFile Include="$(BackendPublishDir)**/*">
-        <PackagePath>tools/net10.0/any/backend/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+        <PackagePath>tools/$(TargetFramework)/any/backend/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
       </TfmSpecificPackageFile>
     </ItemGroup>
   </Target>
