@@ -220,7 +220,9 @@ public abstract class ToolBase : ITool
     protected string ResolvePath(string relativePath)
     {
         string root = RequireProjectRoot();
-        string fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
+        // Tool arguments come from clients and configs: a backslash is a separator on every OS.
+        string portablePath = relativePath.Replace('\\', Path.DirectorySeparatorChar);
+        string fullPath = Path.GetFullPath(Path.Combine(root, portablePath));
         if (!fullPath.StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
         {
             throw new UnauthorizedAccessException(
