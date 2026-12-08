@@ -53,12 +53,37 @@ public static class FileWriteGate
     private static async Task WriteUnderLeaseAsync(
         string absolutePath, string content, Encoding? encoding, CancellationToken ct)
     {
-        // Always route through BomPreservingEncoding so an existing UTF-8 BOM is
-        // preserved on rewrite (and absent BOMs stay absent).
-        Encoding resolved = await BomPreservingEncoding
-            .ResolveAsync(absolutePath, encoding, ct)
-            .ConfigureAwait(false);
-        await File.WriteAllTextAsync(absolutePath, content, resolved, ct).ConfigureAwait(false);
+        const int attempts = 6;
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                // Always route through BomPreservingEncoding so an existing UTF-8 BOM is
+                // preserved on rewrite (and absent BOMs stay absent).
+                Encoding resolved = await BomPreservingEncoding
+                    .ResolveAsync(absolutePath, encoding, ct)
+                    .ConfigureAwait(false);
+                await File.WriteAllTextAsync(absolutePath, content, resolved, ct).ConfigureAwait(false);
+                return;
+            }
+            catch (IOException error) when (attempt < attempts && IsTransientSharingViolation(error))
+            {
+                // Windows antivirus and the indexer briefly hold the file; the sharing
+                // violation is transient. Our own writers are serialized by the gate.
+                // Back off up to a second: a loaded CI runner can hold a fresh temp file
+                // longer than a few hundred milliseconds.
+                TimeSpan delay = TimeSpan.FromMilliseconds(Math.Min(40 * (1 << (attempt - 1)), 800));
+                await Task.Delay(delay, ct).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static bool IsTransientSharingViolation(IOException error)
+    {
+        int code = error.HResult & 0xFFFF;
+        // Windows reports ERROR_SHARING_VIOLATION (32) and ERROR_LOCK_VIOLATION (33).
+        // Unix reports EAGAIN/EWOULDBLOCK (11 on Linux, 35 on macOS) from the advisory flock.
+        return OperatingSystem.IsWindows() ? code is 32 or 33 : code is 11 or 35;
     }
 
     /// <summary>

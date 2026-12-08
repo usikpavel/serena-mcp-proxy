@@ -66,6 +66,25 @@ public class FileWriteGateTests : IDisposable
     }
 
     [Fact]
+    public async Task Write_RetriesATransientSharingViolation()
+    {
+        string path = NewTempPath();
+        await File.WriteAllTextAsync(path, "old");
+
+        // Another handle without sharing emulates an antivirus or indexer holding the file
+        // for a moment. Windows enforces the share mode directly; Unix uses an advisory
+        // flock, so the same retry must work on both platforms.
+        var blocker = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+        Task write = FileWriteGate.WriteAllTextAsync(path, "new", Encoding.UTF8, CancellationToken.None);
+
+        await Task.Delay(500);
+        blocker.Dispose();
+        await write;
+
+        (await File.ReadAllTextAsync(path)).Should().Be("new");
+    }
+
+    [Fact]
     public async Task Cancellation_PropagatesAsOperationCanceledException()
     {
         string path = NewTempPath();
