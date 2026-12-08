@@ -53,12 +53,29 @@ public static class FileWriteGate
     private static async Task WriteUnderLeaseAsync(
         string absolutePath, string content, Encoding? encoding, CancellationToken ct)
     {
-        // Always route through BomPreservingEncoding so an existing UTF-8 BOM is
-        // preserved on rewrite (and absent BOMs stay absent).
-        Encoding resolved = await BomPreservingEncoding
-            .ResolveAsync(absolutePath, encoding, ct)
-            .ConfigureAwait(false);
-        await File.WriteAllTextAsync(absolutePath, content, resolved, ct).ConfigureAwait(false);
+        const int attempts = 6;
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                // Always route through BomPreservingEncoding so an existing UTF-8 BOM is
+                // preserved on rewrite (and absent BOMs stay absent).
+                Encoding resolved = await BomPreservingEncoding
+                    .ResolveAsync(absolutePath, encoding, ct)
+                    .ConfigureAwait(false);
+                await File.WriteAllTextAsync(absolutePath, content, resolved, ct).ConfigureAwait(false);
+                return;
+            }
+            catch (IOException error) when (attempt < attempts && (error.HResult & 0xFFFF) is 32 or 33)
+            {
+                // Windows antivirus and the indexer briefly hold the file; the sharing
+                // violation is transient. Our own writers are serialized by the gate.
+                // Back off up to a second: a loaded CI runner can hold a fresh temp file
+                // longer than a few hundred milliseconds.
+                TimeSpan delay = TimeSpan.FromMilliseconds(Math.Min(40 * (1 << (attempt - 1)), 800));
+                await Task.Delay(delay, ct).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <summary>
