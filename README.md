@@ -4,10 +4,10 @@
 
 <!-- mcp-name: io.github.usikpavel/serena-mcp-proxy -->
 
-[![nuget](https://img.shields.io/nuget/vpre/SerenaMcpProxy?style=for-the-badge)](https://www.nuget.org/packages/SerenaMcpProxy)
-![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue?style=for-the-badge)
-[![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
-[![backend](https://img.shields.io/badge/Serena.DotNet-0.7.2-blue?style=for-the-badge)](https://github.com/d-german/serena-dotnet)
+[![nuget](https://img.shields.io/nuget/vpre/SerenaMcpProxy)](https://www.nuget.org/packages/SerenaMcpProxy)
+![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![backend](https://img.shields.io/badge/Serena.DotNet-0.7.2-orange)](https://github.com/d-german/serena-dotnet)
 
 **English** | [Русский](README.ru.md)
 
