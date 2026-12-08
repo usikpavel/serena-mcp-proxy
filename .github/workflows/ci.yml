@@ -29,15 +29,22 @@ jobs:
       - name: Pack the tool
         run: dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj --configuration Release --output nupkg
 
-      - name: Verify package layout
+      - name: Verify package layout and symbols
         shell: pwsh
         run: |
-          $package = Get-ChildItem nupkg -Filter SerenaMcpProxy.*.nupkg | Select-Object -First 1
+          $package = Get-ChildItem nupkg -Filter 'SerenaMcpProxy.*.nupkg' | Where-Object { $_.Name -notlike '*.snupkg' } | Select-Object -First 1
+          $symbols = Get-ChildItem nupkg -Filter 'SerenaMcpProxy.*.snupkg' | Select-Object -First 1
           if (-not $package) { throw 'No SerenaMcpProxy nupkg found' }
+          if (-not $symbols) { throw 'No SerenaMcpProxy snupkg found' }
           $entries = tar -tf $package.FullName
-          if (-not ($entries -contains 'tools/net11.0/any/backend/serena.dll')) { throw 'backend/serena.dll is missing from the package' }
-          if (-not ($entries -contains 'tools/net11.0/any/serena-mcp-proxy.dll')) { throw 'the proxy assembly is missing from the package' }
-          if (-not ($entries -contains '.mcp/server.json')) { throw '.mcp/server.json is missing from the package' }
+          foreach ($required in 'tools/net11.0/any/backend/serena.dll','tools/net11.0/any/serena-mcp-proxy.dll','.mcp/server.json') {
+            if (-not ($entries -contains $required)) { throw "$required is missing from the package" }
+          }
+          $files = [System.Collections.Generic.HashSet[string]]::new([string[]]$entries)
+          foreach ($pdb in (tar -tf $symbols.FullName | Where-Object { $_ -like '*.pdb' })) {
+            $dll = [System.IO.Path]::ChangeExtension($pdb, '.dll')
+            if (-not $files.Contains($dll)) { throw "Symbols contain $pdb but the package has no $dll" }
+          }
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
@@ -67,14 +74,20 @@ jobs:
       - name: Pack the tool
         run: dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj --configuration Release --output nupkg
 
-      - name: Verify package layout
+      - name: Verify package layout and symbols
         shell: bash
         run: |
-          package=$(ls nupkg/SerenaMcpProxy.*.nupkg | head -n 1)
-          entries=$(tar -tf "$package")
-          echo "$entries" | grep -qx 'tools/net11.0/any/backend/serena.dll'
-          echo "$entries" | grep -qx 'tools/net11.0/any/serena-mcp-proxy.dll'
-          echo "$entries" | grep -qx '.mcp/server.json'
+          package=$(ls nupkg/SerenaMcpProxy.*.nupkg | grep -v '\.snupkg$' | head -n 1)
+          symbols=$(ls nupkg/SerenaMcpProxy.*.snupkg | head -n 1)
+          test -n "$package" && test -n "$symbols"
+          entries=$(unzip -Z1 "$package")
+          for required in tools/net11.0/any/backend/serena.dll tools/net11.0/any/serena-mcp-proxy.dll .mcp/server.json; do
+            echo "$entries" | grep -qx "$required"
+          done
+          for pdb in $(unzip -Z1 "$symbols" | grep '\.pdb$'); do
+            dll="${pdb%.pdb}.dll"
+            echo "$entries" | grep -qx "$dll" || { echo "Symbols contain $pdb but the package has no $dll"; exit 1; }
+          done
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4

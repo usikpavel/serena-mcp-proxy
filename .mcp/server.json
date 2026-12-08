@@ -3,7 +3,7 @@
   "name": "io.github.usikpavel/serena-mcp-proxy",
   "title": "Serena MCP Proxy",
   "description": "One Serena.DotNet instance per project or worktree for MCP clients.",
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0",
   "websiteUrl": "https://github.com/usikpavel/serena-mcp-proxy",
   "repository": {
     "url": "https://github.com/usikpavel/serena-mcp-proxy",
@@ -13,7 +13,7 @@
     {
       "registryType": "nuget",
       "identifier": "SerenaMcpProxy",
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0",
       "transport": {
         "type": "stdio"
       }

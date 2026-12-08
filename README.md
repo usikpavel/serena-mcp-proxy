@@ -11,7 +11,7 @@
 
 A small proxy for [Serena.DotNet](https://github.com/d-german/serena-dotnet). It keeps one Serena running per project (or worktree), lets many MCP clients share it, and can show, stop and restart those processes.
 
-> **Status: 0.1.0-preview.1.** Windows 10/11 and Linux x64. Commands and tool names may change before 1.0.
+> **Status: 0.1.0.** Windows 10/11 and Linux x64. 0.x releases may still change commands and tool names before 1.0.
 
 Serena is the original project by Oraios AI: [oraios/serena](https://github.com/oraios/serena). This project is not part of it. The package includes [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — a separate .NET version of Serena, not a fork of the Python code.
 
@@ -56,7 +56,7 @@ All three modes run the same NuGet package with the same backend inside; only ve
 ### dnx (one-off)
 
 ```bash
-dnx SerenaMcpProxy@0.1.0-preview.1 --yes
+dnx SerenaMcpProxy@0.1.0 --yes
 ```
 
 No install step. The version is fixed in the command or in the MCP client config.
@@ -64,7 +64,7 @@ No install step. The version is fixed in the command or in the MCP client config
 ### Global tool
 
 ```bash
-dotnet tool install -g SerenaMcpProxy --version 0.1.0-preview.1
+dotnet tool install -g SerenaMcpProxy --version 0.1.0
 ```
 
 One version for every project on the machine; the `serena-mcp-proxy` command appears on PATH.
@@ -73,7 +73,7 @@ One version for every project on the machine; the `serena-mcp-proxy` command app
 
 ```bash
 dotnet new tool-manifest # once per repository
-dotnet tool install SerenaMcpProxy --version 0.1.0-preview.1
+dotnet tool install SerenaMcpProxy --version 0.1.0
 dotnet tool restore # after a clone
 ```
 
@@ -88,7 +88,7 @@ The version is fixed in the repository and restored by `dotnet tool restore`. Th
   "mcpServers": {
     "serena": {
       "command": "dnx",
-      "args": ["SerenaMcpProxy@0.1.0-preview.1", "--yes"],
+      "args": ["SerenaMcpProxy@0.1.0", "--yes"],
       "env": { "SERENA_PROXY_DEFAULT_ROOT": "D:\\work\\my-repo" }
     }
   }

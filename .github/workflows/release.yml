@@ -44,6 +44,23 @@ jobs:
       - name: Pack the tool
         run: dotnet pack proxy/SerenaMcpProxy/SerenaMcpProxy.csproj --configuration Release --output nupkg
 
+      - name: Verify package layout and symbols
+        shell: pwsh
+        run: |
+          $package = Get-ChildItem nupkg -Filter 'SerenaMcpProxy.*.nupkg' | Where-Object { $_.Name -notlike '*.snupkg' } | Select-Object -First 1
+          $symbols = Get-ChildItem nupkg -Filter 'SerenaMcpProxy.*.snupkg' | Select-Object -First 1
+          if (-not $package) { throw 'No SerenaMcpProxy nupkg found' }
+          if (-not $symbols) { throw 'No SerenaMcpProxy snupkg found' }
+          $entries = tar -tf $package.FullName
+          foreach ($required in 'tools/net11.0/any/backend/serena.dll','tools/net11.0/any/serena-mcp-proxy.dll','.mcp/server.json') {
+            if (-not ($entries -contains $required)) { throw "$required is missing from the package" }
+          }
+          $files = [System.Collections.Generic.HashSet[string]]::new([string[]]$entries)
+          foreach ($pdb in (tar -tf $symbols.FullName | Where-Object { $_ -like '*.pdb' })) {
+            $dll = [System.IO.Path]::ChangeExtension($pdb, '.dll')
+            if (-not $files.Contains($dll)) { throw "Symbols contain $pdb but the package has no $dll" }
+          }
+
       - name: NuGet login (trusted publishing)
         id: login
         uses: NuGet/login@v1
@@ -53,9 +70,11 @@ jobs:
       - name: Push to NuGet
         shell: pwsh
         run: |
-          $packages = Get-ChildItem nupkg -Filter SerenaMcpProxy.*.nupkg
+          $packages = Get-ChildItem nupkg -Filter 'SerenaMcpProxy.*.nupkg' | Where-Object { $_.Name -notlike '*.snupkg' }
+          $symbols = Get-ChildItem nupkg -Filter 'SerenaMcpProxy.*.snupkg'
           if (-not $packages) { throw 'No SerenaMcpProxy nupkg found' }
-          foreach ($p in $packages) {
+          if (-not $symbols) { throw 'No SerenaMcpProxy snupkg found' }
+          foreach ($p in (@($packages) + @($symbols))) {
             dotnet nuget push $p.FullName --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
             if ($LASTEXITCODE -ne 0) { throw "push failed for $($p.Name)" }
           }
@@ -63,4 +82,6 @@ jobs:
       - name: Attach packages to the GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: nupkg/SerenaMcpProxy.*.nupkg
+          files: |
+            nupkg/SerenaMcpProxy.*.nupkg
+            nupkg/SerenaMcpProxy.*.snupkg

@@ -10,7 +10,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>serena-mcp-proxy</ToolCommandName>
     <PackageId>SerenaMcpProxy</PackageId>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0</Version>
     <Authors>usikpavel</Authors>
     <Description>MCP proxy and instance manager for the Serena .NET code agent: one Serena instance per project or worktree, stdio and streamable HTTP transports, and commands to inspect and stop instances.</Description>
     <PackageTags>mcp;mcp-server;mcp-proxy;serena;dotnet-tool;roslyn;code-search;ai-agents</PackageTags>
