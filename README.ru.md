@@ -1,5 +1,10 @@
 # serena-mcp-proxy
 
+[![nuget](https://img.shields.io/nuget/vpre/SerenaMcpProxy?style=for-the-badge)](https://www.nuget.org/packages/SerenaMcpProxy)
+![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue?style=for-the-badge)
+[![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+[![backend](https://img.shields.io/badge/Serena.DotNet-0.7.2-blue?style=for-the-badge)](https://github.com/d-german/serena-dotnet)
+
 [English](README.md) | **Русский**
 
 Небольшой прокси для [Serena.DotNet](https://github.com/d-german/serena-dotnet). Он держит одну Serena на проект (или worktree), даёт многим MCP-клиентам работать с ней вместе и умеет показывать, останавливать и перезапускать эти процессы.
@@ -20,6 +25,8 @@ Serena — оригинальный проект Oraios AI: [oraios/serena](http
 - `serena_health` отвечает, готов ли процесс для каталога или ещё поднимается.
 
 Похожую задачу решает [SerenaPool](https://github.com/QyQj/serena-pool): он делит между клиентами Python-воркеры Serena с REPL. Наш прокси устроен иначе: отдаёт клиентам собственные инструменты Serena на .NET-бэкенде и может обслуживать многих агентов через один HTTP-прокси.
+
+Инструмент используется в [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — рабочем месте AI-агента для соло .NET-разработчика.
 
 ## Почему .NET-бэкенд
 

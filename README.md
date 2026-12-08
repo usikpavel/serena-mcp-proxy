@@ -2,6 +2,11 @@
 
 <!-- mcp-name: io.github.usikpavel/serena-mcp-proxy -->
 
+[![nuget](https://img.shields.io/nuget/vpre/SerenaMcpProxy?style=for-the-badge)](https://www.nuget.org/packages/SerenaMcpProxy)
+![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue?style=for-the-badge)
+[![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+[![backend](https://img.shields.io/badge/Serena.DotNet-0.7.2-blue?style=for-the-badge)](https://github.com/d-german/serena-dotnet)
+
 **English** | [Русский](README.ru.md)
 
 A small proxy for [Serena.DotNet](https://github.com/d-german/serena-dotnet). It keeps one Serena running per project (or worktree), lets many MCP clients share it, and can show, stop and restart those processes.
@@ -22,6 +27,8 @@ The `root` argument of each call says which folder gets the request.
 - `serena_health` answers whether the process for a folder is ready or still starting.
 
 A similar problem is solved by [SerenaPool](https://github.com/QyQj/serena-pool): it shares Python Serena REPL workers between clients. Our proxy works differently: it gives clients Serena's own tools on a .NET backend and can serve many agents through one HTTP proxy.
+
+The tool is used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace for a solo .NET developer.
 
 ## Why the .NET backend
 

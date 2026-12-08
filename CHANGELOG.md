@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file. The format is b
 - Linux x64 support: a per-user instance registry replaces the WMI scan; the backend is started as `dotnet serena.dll`.
 - macOS is not supported: `KillOnParentExit` has no macOS implementation.
 - Upgrade note: instances started by `0.1.0-preview.1` are not in the new registry; stop them with the old version (`serena-mcp-proxy stop --all`) before updating.
+- README (EN/ru): shields.io badges and a link to Solo .NET Harness.
 
 ## [0.1.0-preview.1] - 2026-12-07
 
