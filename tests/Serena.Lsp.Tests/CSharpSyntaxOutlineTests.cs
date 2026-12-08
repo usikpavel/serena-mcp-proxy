@@ -47,14 +47,17 @@ public class CSharpSyntaxOutlineTests
     [Fact]
     public void Build_ProducesTheServerShape()
     {
-        var symbols = CSharpSyntaxOutline.Build(@"C:\repo\Result.cs", Sample);
+        // The outline takes a native absolute path; the URI form follows the OS.
+        string path = OperatingSystem.IsWindows() ? @"C:\repo\Result.cs" : "/repo/Result.cs";
+        string uri = OperatingSystem.IsWindows() ? "file:///C:/repo/Result.cs" : "file:///repo/Result.cs";
+        var symbols = CSharpSyntaxOutline.Build(path, Sample);
 
         symbols.Should().ContainSingle();
         var ns = symbols[0];
         ns.Name.Should().Be("Shared.Types");
         ns.Kind.Should().Be(SymbolKind.Namespace);
         ns.Detail.Should().Be("Shared.Types");
-        ns.Location!.Uri.Should().Be("file:///C:/repo/Result.cs");
+        ns.Location!.Uri.Should().Be(uri);
         ns.Children.Select(c => (c.Name, c.Kind)).Should().Equal(
             ("Result<T>", SymbolKind.Class),
             ("IHolder", SymbolKind.Interface),
