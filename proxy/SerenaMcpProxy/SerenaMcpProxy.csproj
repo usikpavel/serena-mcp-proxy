@@ -10,7 +10,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>serena-mcp-proxy</ToolCommandName>
     <PackageId>SerenaMcpProxy</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.2</Version>
     <Authors>usikpavel</Authors>
     <Description>MCP proxy and instance manager for the Serena .NET code agent: one Serena instance per project or worktree, stdio and streamable HTTP transports, and commands to inspect and stop instances.</Description>
     <PackageTags>mcp;mcp-server;mcp-proxy;serena;dotnet-tool;roslyn;code-search;ai-agents</PackageTags>
@@ -24,9 +24,9 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <!-- Both package types: a .NET tool that is also an MCP server (.NET 10 adds DotnetTool automatically). -->
     <PackageType>McpServer</PackageType>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Deterministic>true</Deterministic>
+    <!-- No symbols package: NuGet.org rejects a .snupkg whose PDBs are under tools/ ("pdb for a dll not found"),
+         even when paths and PDB GUIDs match. A dotnet tool is published without symbols. -->
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
@@ -66,7 +66,7 @@
 
   <Target Name="IncludeBackendInPackage" DependsOnTargets="PublishBackend">
     <ItemGroup>
-      <TfmSpecificPackageFile Include="$(BackendPublishDir)**/*">
+      <TfmSpecificPackageFile Include="$(BackendPublishDir)**/*" Exclude="$(BackendPublishDir)**/*.pdb">
         <PackagePath>tools/$(TargetFramework)/any/backend/%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
       </TfmSpecificPackageFile>
     </ItemGroup>

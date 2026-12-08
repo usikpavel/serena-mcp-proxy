@@ -4,7 +4,7 @@ This package embeds the backend [Serena.DotNet](https://github.com/d-german/sere
 
 The original Serena project ([oraios/serena](https://github.com/oraios/serena)) is **not** part of this repository or package. Its application code is GPL-3.0-or-later and SolidLSP is MIT; those terms apply only if you install and combine that project separately.
 
-The table lists the NuGet packages resolved for the proxy and the embedded backend at version 0.1.0. Build-only packages (SourceLink, analyzers) are omitted. Licenses are taken from each package's nuspec.
+The table lists the NuGet packages resolved for the proxy and the embedded backend at version 0.1.2. Build-only packages (SourceLink, analyzers) are omitted. Licenses are taken from each package's nuspec.
 
 | Package | Version | License | Project |
 |---|---|---|---|

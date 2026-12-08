@@ -9,7 +9,7 @@
 
 Небольшой прокси для [Serena.DotNet](https://github.com/d-german/serena-dotnet). Он держит одну Serena на проект (или worktree), даёт многим MCP-клиентам работать с ней вместе и умеет показывать, останавливать и перезапускать эти процессы.
 
-> **Статус: 0.1.0.** Windows 10/11 и Linux x64. В версиях 0.x команды и имена инструментов ещё могут меняться до 1.0.
+> **Статус: 0.1.2.** Windows 10/11 и Linux x64. В версиях 0.x команды и имена инструментов ещё могут меняться до 1.0.
 
 Serena — оригинальный проект Oraios AI: [oraios/serena](https://github.com/oraios/serena). Наш проект не входит в него. В пакет входит [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — отдельная .NET-версия Serena, не форк Python-кода.
 
@@ -54,7 +54,7 @@ Serena — оригинальный проект Oraios AI: [oraios/serena](http
 ### dnx (разово)
 
 ```bash
-dnx SerenaMcpProxy@0.1.0 --yes
+dnx SerenaMcpProxy@0.1.2 --yes
 ```
 
 Установка не нужна. Версия фиксируется в команде или в конфиге MCP-клиента.
@@ -62,7 +62,7 @@ dnx SerenaMcpProxy@0.1.0 --yes
 ### Глобальный тул
 
 ```bash
-dotnet tool install -g SerenaMcpProxy --version 0.1.0
+dotnet tool install -g SerenaMcpProxy --version 0.1.2
 ```
 
 Одна версия для всех проектов на машине; команда `serena-mcp-proxy` появляется в PATH.
@@ -71,7 +71,7 @@ dotnet tool install -g SerenaMcpProxy --version 0.1.0
 
 ```bash
 dotnet new tool-manifest # один раз на репозиторий
-dotnet tool install SerenaMcpProxy --version 0.1.0
+dotnet tool install SerenaMcpProxy --version 0.1.2
 dotnet tool restore # после клона
 ```
 
@@ -86,7 +86,7 @@ dotnet tool restore # после клона
   "mcpServers": {
     "serena": {
       "command": "dnx",
-      "args": ["SerenaMcpProxy@0.1.0", "--yes"],
+      "args": ["SerenaMcpProxy@0.1.2", "--yes"],
       "env": { "SERENA_PROXY_DEFAULT_ROOT": "D:\\work\\my-repo" }
     }
   }

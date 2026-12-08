@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-08
+
+### Changed
+
+- The tool is published without a symbols package. NuGet.org rejects the `.snupkg` for the `tools/` layout ("pdb(s) for a corresponding dll(s) not found") even when PDB paths and GUIDs match the DLLs; the `.nupkg` no longer packs backend PDBs.
+
 ## [0.1.0] - 2026-12-08
 
 ### Changed

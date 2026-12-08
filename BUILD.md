@@ -33,14 +33,14 @@ The result is `artifacts/SerenaMcpProxy.<version>.nupkg` (plus `.snupkg`). The p
 ## Verify the package
 
 ```bash
-dotnet tool install --tool-path .tools-test SerenaMcpProxy --add-source artifacts --version 0.1.0
+dotnet tool install --tool-path .tools-test SerenaMcpProxy --add-source artifacts --version 0.1.2
 .tools-test/serena-mcp-proxy.exe --help
 ```
 
 Check the archive layout:
 
 ```bash
-tar -tf artifacts/SerenaMcpProxy.0.1.0.nupkg
+tar -tf artifacts/SerenaMcpProxy.0.1.2.nupkg
 ```
 
 ## Publish a single-file backend (upstream scenario)
