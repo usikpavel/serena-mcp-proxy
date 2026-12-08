@@ -62,7 +62,9 @@ public class BomPreservingEncodingTests
         Directory.CreateDirectory(dir);
         try
         {
-            string path = Path.Combine(dir, "new.txt");
+            // A unique extension keeps the sibling lookup from picking up temp files
+            // that other tests are writing at the same time.
+            string path = Path.Combine(dir, $"new-{Guid.NewGuid():N}.bomprobe");
 
             Encoding resolved = await BomPreservingEncoding.ResolveAsync(path, requested: null, CancellationToken.None);
 
