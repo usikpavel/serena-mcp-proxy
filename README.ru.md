@@ -9,7 +9,7 @@
 
 Небольшой прокси для [Serena.DotNet](https://github.com/d-german/serena-dotnet). Он держит одну Serena на проект (или worktree), даёт многим MCP-клиентам работать с ней вместе и умеет показывать, останавливать и перезапускать эти процессы.
 
-> **Статус: 0.1.2.** Windows 10/11 и Linux x64. В версиях 0.x команды и имена инструментов ещё могут меняться до 1.0.
+> **Статус: 0.1.3.** Windows 10/11 и Linux x64. В версиях 0.x команды и имена инструментов ещё могут меняться до 1.0.
 
 Serena — оригинальный проект Oraios AI: [oraios/serena](https://github.com/oraios/serena). Наш проект не входит в него. В пакет входит [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — отдельная .NET-версия Serena, не форк Python-кода.
 

@@ -11,7 +11,7 @@
 
 A small proxy for [Serena.DotNet](https://github.com/d-german/serena-dotnet). It keeps one Serena running per project (or worktree), lets many MCP clients share it, and can show, stop and restart those processes.
 
-> **Status: 0.1.2.** Windows 10/11 and Linux x64. 0.x releases may still change commands and tool names before 1.0.
+> **Status: 0.1.3.** Windows 10/11 and Linux x64. 0.x releases may still change commands and tool names before 1.0.
 
 Serena is the original project by Oraios AI: [oraios/serena](https://github.com/oraios/serena). This project is not part of it. The package includes [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — a separate .NET version of Serena, not a fork of the Python code.
 
