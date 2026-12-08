@@ -1,3 +1,5 @@
+![serena-mcp-proxy](assets/serena-banner.png)
+
 # serena-mcp-proxy
 
 <!-- mcp-name: io.github.usikpavel/serena-mcp-proxy -->

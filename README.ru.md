@@ -1,3 +1,5 @@
+![serena-mcp-proxy](assets/serena-banner.png)
+
 # serena-mcp-proxy
 
 [![nuget](https://img.shields.io/nuget/vpre/SerenaMcpProxy?style=for-the-badge)](https://www.nuget.org/packages/SerenaMcpProxy)
