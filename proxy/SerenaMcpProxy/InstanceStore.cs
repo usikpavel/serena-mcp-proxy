@@ -64,7 +64,12 @@ static class InstanceStore
         {
             using var process = Process.GetProcessById(record.Pid);
             if (process.HasExited) { return false; }
-            return process.StartTime.ToUniversalTime().Ticks == record.StartTimeUtcTicks;
+
+            // StartTime is exact on Windows. On Linux it is computed from jiffies and boot time, so
+            // two reads from different processes can differ by a few milliseconds: allow a tolerance.
+            var startTime = process.StartTime.ToUniversalTime();
+            var recordedStartTime = new DateTime(record.StartTimeUtcTicks, DateTimeKind.Utc);
+            return (startTime - recordedStartTime).Duration() <= TimeSpan.FromSeconds(1);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException
                                           or NotSupportedException or System.ComponentModel.Win32Exception)
