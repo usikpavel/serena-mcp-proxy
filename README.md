@@ -13,7 +13,7 @@ A small proxy for [Serena.DotNet](https://github.com/d-german/serena-dotnet). It
 
 > **Status: 0.1.3.** Windows 10/11 and Linux x64. 0.x releases may still change commands and tool names before 1.0.
 
-Serena is the original project by Oraios AI: [oraios/serena](https://github.com/oraios/serena). This project is not part of it. The package includes [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — a separate .NET version of Serena, not a fork of the Python code.
+Serena is the original project by Oraios AI: [oraios/serena](https://github.com/oraios/serena). This project is not part of it. The package includes [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — a separate .NET version of Serena, not a fork of the Python code. The tool is used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace for a solo .NET developer.
 
 ## Why a proxy
 
@@ -27,8 +27,6 @@ The `root` argument of each call says which folder gets the request.
 - `serena_health` answers whether the process for a folder is ready or still starting.
 
 A similar problem is solved by [SerenaPool](https://github.com/QyQj/serena-pool): it shares Python Serena REPL workers between clients. Our proxy works differently: it gives clients Serena's own tools on a .NET backend and can serve many agents through one HTTP proxy.
-
-The tool is used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace for a solo .NET developer.
 
 ## Why the .NET backend
 
