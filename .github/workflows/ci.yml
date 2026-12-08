@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-test-pack:
+  build-test-pack-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
