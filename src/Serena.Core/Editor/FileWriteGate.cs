@@ -66,7 +66,7 @@ public static class FileWriteGate
                 await File.WriteAllTextAsync(absolutePath, content, resolved, ct).ConfigureAwait(false);
                 return;
             }
-            catch (IOException error) when (attempt < attempts && (error.HResult & 0xFFFF) is 32 or 33)
+            catch (IOException error) when (attempt < attempts && IsTransientSharingViolation(error))
             {
                 // Windows antivirus and the indexer briefly hold the file; the sharing
                 // violation is transient. Our own writers are serialized by the gate.
@@ -76,6 +76,14 @@ public static class FileWriteGate
                 await Task.Delay(delay, ct).ConfigureAwait(false);
             }
         }
+    }
+
+    private static bool IsTransientSharingViolation(IOException error)
+    {
+        int code = error.HResult & 0xFFFF;
+        // Windows reports ERROR_SHARING_VIOLATION (32) and ERROR_LOCK_VIOLATION (33).
+        // Unix reports EAGAIN/EWOULDBLOCK (11 on Linux, 35 on macOS) from the advisory flock.
+        return OperatingSystem.IsWindows() ? code is 32 or 33 : code is 11 or 35;
     }
 
     /// <summary>

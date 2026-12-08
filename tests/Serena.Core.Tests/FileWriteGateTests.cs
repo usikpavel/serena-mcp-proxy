@@ -72,7 +72,8 @@ public class FileWriteGateTests : IDisposable
         await File.WriteAllTextAsync(path, "old");
 
         // Another handle without sharing emulates an antivirus or indexer holding the file
-        // for a moment. On Unix the share mode is not enforced; the test then passes at once.
+        // for a moment. Windows enforces the share mode directly; Unix uses an advisory
+        // flock, so the same retry must work on both platforms.
         var blocker = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
         Task write = FileWriteGate.WriteAllTextAsync(path, "new", Encoding.UTF8, CancellationToken.None);
 
