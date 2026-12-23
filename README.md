@@ -17,7 +17,10 @@ A small proxy for [Serena.DotNet](https://github.com/d-german/serena-dotnet). It
 
 Serena is the original project by Oraios AI: [oraios/serena](https://github.com/oraios/serena). This project is not part of it. The package includes [Serena.DotNet](https://github.com/d-german/serena-dotnet) 0.7.2 (MIT) — a separate .NET version of Serena, not a fork of the Python code. The tool is used by [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness) — a repository workplace for a solo .NET developer.
 
-## Why a proxy
+## What is serena-mcp-proxy?
+
+serena-mcp-proxy sits between MCP clients and Serena.DotNet: clients send their calls to one proxy, and
+the proxy routes each call by its `root` to one shared Serena process for that folder.
 
 Every MCP client starts its own server process. Without a proxy, every client starts its own Serena — a heavy process with the C# compiler service (Roslyn) and language servers. Several clients on one project mean several copies: more memory, slower start.
 
@@ -49,7 +52,7 @@ The original Serena ([oraios/serena](https://github.com/oraios/serena), Python) 
 - The backend is inside the package: Serena.DotNet. No separate Serena install; `--backend-exe` is for development, not a second supported backend.
 - Local machine only: the proxy manages local processes and is not a hosted or multi-user service.
 
-## Install
+## Installation
 
 All three modes run the same NuGet package with the same backend inside; only versioning and launch differ.
 
