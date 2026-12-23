@@ -15,216 +15,216 @@
       .muted-card { fill: #0d1424; stroke: #1f2a3d; stroke-width: 1.5; }
       .mono { font-family: Consolas, 'Courier New', monospace; }
 
-      /* One loop = 18.1 s: 15.1 s story + ~3 s hold on the final frame, then it starts over. */
+      /* One loop = 20.1 s: 2 s hold on the backlog scene + 15.1 s story + ~3 s hold on the final frame, then it starts over. */
       .appear { opacity: 0; }
       .draw { stroke-dasharray: 100; stroke-dashoffset: 100; }
 
-      #cmd-start { animation: ap17 18.1s linear infinite; }
-      #cmd-start-hide { animation: hd77 18.1s linear infinite; }
-      #worktrees { animation: ap28 18.1s linear infinite; }
-      #worktrees-hide { animation: hd138 18.1s linear infinite; }
-      #card42 { animation: ap28 18.1s linear infinite; }
-      #card42-hide { animation: hd105 18.1s linear infinite; }
-      #card43 { animation: ap65 18.1s linear infinite; }
-      #card43-hide { animation: hd138 18.1s linear infinite; }
-      #cmd-accept { animation: ap96 18.1s linear infinite; }
-      #cmd-accept-hide { animation: hd146 18.1s linear infinite; }
-      #note { animation: ap29 18.1s linear infinite; }
+      #cmd-start { animation: ap17 20.1s linear infinite; }
+      #cmd-start-hide { animation: hd77 20.1s linear infinite; }
+      #worktrees { animation: ap28 20.1s linear infinite; }
+      #worktrees-hide { animation: hd138 20.1s linear infinite; }
+      #card42 { animation: ap28 20.1s linear infinite; }
+      #card42-hide { animation: hd105 20.1s linear infinite; }
+      #card43 { animation: ap65 20.1s linear infinite; }
+      #card43-hide { animation: hd138 20.1s linear infinite; }
+      #cmd-accept { animation: ap96 20.1s linear infinite; }
+      #cmd-accept-hide { animation: hd146 20.1s linear infinite; }
+      #note { animation: ap29 20.1s linear infinite; }
 
-      #task42-inner { animation: sl05 18.1s linear infinite; }
-      #task43-inner { animation: sl42 18.1s linear infinite; }
-      #task42-outer { animation: sl86 18.1s linear infinite; }
-      #task43-outer { animation: sl115 18.1s linear infinite; }
+      #task42-inner { animation: sl05 20.1s linear infinite; }
+      #task43-inner { animation: sl42 20.1s linear infinite; }
+      #task42-outer { animation: sl86 20.1s linear infinite; }
+      #task43-outer { animation: sl115 20.1s linear infinite; }
 
-      #start-text-42 { animation: th53 18.1s linear infinite; }
-      #start-text-43 { opacity: 0; animation: ts57 18.1s linear infinite; }
-      #accept-text-42 { animation: th126 18.1s linear infinite; }
-      #accept-text-43 { opacity: 0; animation: ts130 18.1s linear infinite; }
+      #start-text-42 { animation: th53 20.1s linear infinite; }
+      #start-text-43 { opacity: 0; animation: ts57 20.1s linear infinite; }
+      #accept-text-42 { animation: th126 20.1s linear infinite; }
+      #accept-text-43 { opacity: 0; animation: ts130 20.1s linear infinite; }
 
       /* Git branches panel */
-      #branch42-line { animation: dr28 18.1s linear infinite; }
-      #branch42-merge { animation: dr96 18.1s linear infinite; }
-      #branch43-line { animation: dr65 18.1s linear infinite; }
-      #branch43-merge { animation: dr130 18.1s linear infinite; }
-      #branch42-hide { animation: hd105 18.1s linear infinite; }
-      #branch43-hide { animation: hd138 18.1s linear infinite; }
-      #branch42-label { animation: ap28 18.1s linear infinite; }
-      #branch43-label { animation: ap65 18.1s linear infinite; }
-      #commit42a { animation: ap35 18.1s linear infinite; }
-      #commit43a { animation: ap72 18.1s linear infinite; }
-      #merge42dot { animation: ap101 18.1s linear infinite; }
-      #merge43dot { animation: ap135 18.1s linear infinite; }
+      #branch42-line { animation: dr28 20.1s linear infinite; }
+      #branch42-merge { animation: dr96 20.1s linear infinite; }
+      #branch43-line { animation: dr65 20.1s linear infinite; }
+      #branch43-merge { animation: dr130 20.1s linear infinite; }
+      #branch42-hide { animation: hd105 20.1s linear infinite; }
+      #branch43-hide { animation: hd138 20.1s linear infinite; }
+      #branch42-label { animation: ap28 20.1s linear infinite; }
+      #branch43-label { animation: ap65 20.1s linear infinite; }
+      #commit42a { animation: ap35 20.1s linear infinite; }
+      #commit43a { animation: ap72 20.1s linear infinite; }
+      #merge42dot { animation: ap101 20.1s linear infinite; }
+      #merge43dot { animation: ap135 20.1s linear infinite; }
 
       /* Serena MCP Proxy band */
-      #beacon-arcs { opacity: 0.35; animation: bcn 18.1s linear infinite; }
-      #chip42 { animation: c42in 18.1s linear infinite; }
-      #chip42-hide { animation: hd105 18.1s linear infinite; }
-      #chip43 { animation: c43in 18.1s linear infinite; }
-      #chip43-hide { animation: hd138 18.1s linear infinite; }
-      #led42-warm { animation: w42 18.1s linear infinite; }
+      #beacon-arcs { opacity: 0.35; animation: bcn 20.1s linear infinite; }
+      #chip42 { animation: c42in 20.1s linear infinite; }
+      #chip42-hide { animation: hd105 20.1s linear infinite; }
+      #chip43 { animation: c43in 20.1s linear infinite; }
+      #chip43-hide { animation: hd138 20.1s linear infinite; }
+      #led42-warm { animation: w42 20.1s linear infinite; }
       #led42-pulse { animation: ledpulse 0.5s ease-in-out infinite alternate; }
-      #led42-ok { animation: g42 18.1s linear infinite; }
-      #led43-warm { animation: w43 18.1s linear infinite; }
+      #led42-ok { animation: g42 20.1s linear infinite; }
+      #led43-warm { animation: w43 20.1s linear infinite; }
       #led43-pulse { animation: ledpulse 0.5s ease-in-out infinite alternate; }
-      #led43-ok { animation: g43 18.1s linear infinite; }
+      #led43-ok { animation: g43 20.1s linear infinite; }
       #led-main-glow { animation: mainglow 2.4s ease-in-out infinite alternate; }
-      #link42 { animation: hl42 18.1s linear infinite; }
-      #link43 { animation: hl43 18.1s linear infinite; }
-      #halo42 { animation: hl42 18.1s linear infinite; }
-      #halo43 { animation: hl43 18.1s linear infinite; }
+      #link42 { animation: hl42 20.1s linear infinite; }
+      #link43 { animation: hl43 20.1s linear infinite; }
+      #halo42 { animation: hl42 20.1s linear infinite; }
+      #halo43 { animation: hl43 20.1s linear infinite; }
       #link42-pulse, #link43-pulse, #halo42-pulse, #halo43-pulse {
         animation: glowpulse 1.4s ease-in-out infinite alternate;
       }
-      #ping42 { animation: pg42 18.1s linear infinite; }
-      #ping42-stop { animation: pg42stop 18.1s linear infinite; }
-      #ping43 { animation: pg43 18.1s linear infinite; }
-      #ping43-stop { animation: pg43stop 18.1s linear infinite; }
+      #ping42 { animation: pg42 20.1s linear infinite; }
+      #ping42-stop { animation: pg42stop 20.1s linear infinite; }
+      #ping43 { animation: pg43 20.1s linear infinite; }
+      #ping43-stop { animation: pg43stop 20.1s linear infinite; }
 
       /* Fade layer over everything: fades out in the first 0.5 s and fades in over the last 0.5 s. */
-      #fade { animation: fd 18.1s linear infinite; }
+      #fade { animation: fd 20.1s linear infinite; }
 
       /* Keyframes: the event runs from the first percent to the second, then holds until 100%. */
       @keyframes ap17 {
-        0%, 9.39% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        12.15%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 18.406% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        20.891%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap28 {
-        0%, 15.47% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        18.23%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 23.881% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        26.366%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap29 {
-        0%, 16.02% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        18.78%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 24.376% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        26.862%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap35 {
-        0%, 19.34% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        22.10%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 27.366% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        29.851%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap65 {
-        0%, 35.91% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        38.67%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 42.287% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        44.772%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap72 {
-        0%, 39.78% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        42.54%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 45.772% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        48.257%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap96 {
-        0%, 53.04% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        55.80%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 57.713% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        60.198%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap101 {
-        0%, 55.80% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        58.56%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 60.198% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        62.683%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes ap135 {
-        0%, 74.59% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
-        77.35%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 77.118% { opacity: 0; transform: translateY(10px); animation-timing-function: ease-out; }
+        79.604%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes hd77 {
-        0%, 42.54% { opacity: 1; animation-timing-function: ease-in; }
-        45.30%, 100% { opacity: 0; }
+        9.95%, 48.257% { opacity: 1; animation-timing-function: ease-in; }
+        50.743%, 100% { opacity: 0; }
       }
       @keyframes hd105 {
-        0%, 58.01% { opacity: 1; animation-timing-function: ease-in; }
-        60.77%, 100% { opacity: 0; }
+        9.95%, 62.188% { opacity: 1; animation-timing-function: ease-in; }
+        64.673%, 100% { opacity: 0; }
       }
       @keyframes hd138 {
-        0%, 76.24% { opacity: 1; animation-timing-function: ease-in; }
-        79.01%, 100% { opacity: 0; }
+        9.95%, 78.604% { opacity: 1; animation-timing-function: ease-in; }
+        81.099%, 100% { opacity: 0; }
       }
       @keyframes hd146 {
-        0%, 80.66% { opacity: 1; animation-timing-function: ease-in; }
-        83.43%, 100% { opacity: 0; }
+        9.95%, 82.584% { opacity: 1; animation-timing-function: ease-in; }
+        85.079%, 100% { opacity: 0; }
       }
       @keyframes dr28 {
-        0%, 15.47% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
-        19.34%, 100% { stroke-dashoffset: 0; }
+        9.95%, 23.881% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
+        27.366%, 100% { stroke-dashoffset: 0; }
       }
       @keyframes dr65 {
-        0%, 35.91% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
-        39.78%, 100% { stroke-dashoffset: 0; }
+        9.95%, 42.287% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
+        45.772%, 100% { stroke-dashoffset: 0; }
       }
       @keyframes dr96 {
-        0%, 53.04% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
-        56.91%, 100% { stroke-dashoffset: 0; }
+        9.95%, 57.713% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
+        61.198%, 100% { stroke-dashoffset: 0; }
       }
       @keyframes dr130 {
-        0%, 71.82% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
-        75.69%, 100% { stroke-dashoffset: 0; }
+        9.95%, 74.624% { stroke-dashoffset: 100; animation-timing-function: ease-out; }
+        78.109%, 100% { stroke-dashoffset: 0; }
       }
       @keyframes sl05 {
-        0%, 2.76% { transform: translateY(0); animation-timing-function: ease-in-out; }
-        6.63%, 100% { transform: translateY(70px); }
+        9.95%, 12.436% { transform: translateY(0); animation-timing-function: ease-in-out; }
+        15.921%, 100% { transform: translateY(70px); }
       }
       @keyframes sl42 {
-        0%, 23.20% { transform: translateY(0); animation-timing-function: ease-in-out; }
-        27.07%, 100% { transform: translateY(70px); }
+        9.95%, 30.842% { transform: translateY(0); animation-timing-function: ease-in-out; }
+        34.327%, 100% { transform: translateY(70px); }
       }
       @keyframes sl86 {
-        0%, 47.51% { transform: translateY(0); animation-timing-function: ease-in-out; }
-        51.38%, 100% { transform: translateY(70px); }
+        9.95%, 52.733% { transform: translateY(0); animation-timing-function: ease-in-out; }
+        56.218%, 100% { transform: translateY(70px); }
       }
       @keyframes sl115 {
-        0%, 63.54% { transform: translateY(0); animation-timing-function: ease-in-out; }
-        67.40%, 100% { transform: translateY(70px); }
+        9.95%, 67.168% { transform: translateY(0); animation-timing-function: ease-in-out; }
+        70.644%, 100% { transform: translateY(70px); }
       }
       @keyframes th53 {
-        0%, 29.28% { opacity: 1; animation-timing-function: ease; }
-        30.94%, 100% { opacity: 0; }
+        9.95%, 36.317% { opacity: 1; animation-timing-function: ease; }
+        37.812%, 100% { opacity: 0; }
       }
       @keyframes th126 {
-        0%, 69.61% { opacity: 1; animation-timing-function: ease; }
-        71.27%, 100% { opacity: 0; }
+        9.95%, 72.634% { opacity: 1; animation-timing-function: ease; }
+        74.129%, 100% { opacity: 0; }
       }
       @keyframes ts57 {
-        0%, 31.49% { opacity: 0; animation-timing-function: ease; }
-        33.15%, 100% { opacity: 1; }
+        9.95%, 38.307% { opacity: 0; animation-timing-function: ease; }
+        39.802%, 100% { opacity: 1; }
       }
       @keyframes ts130 {
-        0%, 71.82% { opacity: 0; animation-timing-function: ease; }
-        73.48%, 100% { opacity: 1; }
+        9.95%, 74.624% { opacity: 0; animation-timing-function: ease; }
+        76.119%, 100% { opacity: 1; }
       }
       /* Signals start at the proxy and run together with the tree chip appearing or disappearing. */
       @keyframes bcn {
-        0%, 14.90% { opacity: 0.35; }
-        15.47% { opacity: 1; }
-        19.34% { opacity: 0.35; }
-        35.30% { opacity: 0.35; }
-        35.91% { opacity: 1; }
-        39.78% { opacity: 0.35; }
-        57.40% { opacity: 0.35; }
-        58.01% { opacity: 1; }
-        60.77% { opacity: 0.35; }
-        75.60% { opacity: 0.35; }
-        76.24% { opacity: 1; }
-        79.01% { opacity: 0.35; }
+        9.95%, 23.368% { opacity: 0.35; }
+        23.881% { opacity: 1; }
+        27.366% { opacity: 0.35; }
+        41.738% { opacity: 0.35; }
+        42.287% { opacity: 1; }
+        45.772% { opacity: 0.35; }
+        61.639% { opacity: 0.35; }
+        62.188% { opacity: 1; }
+        64.673% { opacity: 0.35; }
+        78.028% { opacity: 0.35; }
+        78.604% { opacity: 1; }
+        81.099% { opacity: 0.35; }
         100% { opacity: 0.35; }
       }
       @keyframes c42in {
-        0%, 15.47% { opacity: 0; transform: translateY(8px); animation-timing-function: ease-out; }
-        17.13%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 23.881% { opacity: 0; transform: translateY(8px); animation-timing-function: ease-out; }
+        25.376%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes c43in {
-        0%, 35.91% { opacity: 0; transform: translateY(8px); animation-timing-function: ease-out; }
-        37.57%, 100% { opacity: 1; transform: translateY(0); }
+        9.95%, 42.287% { opacity: 0; transform: translateY(8px); animation-timing-function: ease-out; }
+        43.782%, 100% { opacity: 1; transform: translateY(0); }
       }
       @keyframes w42 {
-        0%, 15.46% { opacity: 0; }
-        15.47%, 19.33% { opacity: 1; }
-        19.34%, 100% { opacity: 0; }
+        9.95%, 23.872% { opacity: 0; }
+        23.881%, 27.357% { opacity: 1; }
+        27.366%, 100% { opacity: 0; }
       }
       @keyframes w43 {
-        0%, 35.90% { opacity: 0; }
-        35.91%, 39.77% { opacity: 1; }
-        39.78%, 100% { opacity: 0; }
+        9.95%, 42.278% { opacity: 0; }
+        42.287%, 45.763% { opacity: 1; }
+        45.772%, 100% { opacity: 0; }
       }
       @keyframes g42 {
-        0%, 19.33% { opacity: 0; }
-        19.34%, 100% { opacity: 1; }
+        9.95%, 27.357% { opacity: 0; }
+        27.366%, 100% { opacity: 1; }
       }
       @keyframes g43 {
-        0%, 39.77% { opacity: 0; }
-        39.78%, 100% { opacity: 1; }
+        9.95%, 45.763% { opacity: 0; }
+        45.772%, 100% { opacity: 1; }
       }
       @keyframes ledpulse {
         from { opacity: 0.3; }
@@ -240,45 +240,45 @@
       }
       /* Highlight from the moment the proxy serves the tree until its instance stops. */
       @keyframes hl42 {
-        0%, 19.34% { opacity: 0; }
-        20.60% { opacity: 1; }
-        58.00% { opacity: 1; }
-        60.77%, 100% { opacity: 0; }
+        9.95%, 27.366% { opacity: 0; }
+        28.5% { opacity: 1; }
+        62.179% { opacity: 1; }
+        64.673%, 100% { opacity: 0; }
       }
       @keyframes hl43 {
-        0%, 39.78% { opacity: 0; }
-        41.04% { opacity: 1; }
-        76.23% { opacity: 1; }
-        79.01%, 100% { opacity: 0; }
+        9.95%, 45.772% { opacity: 0; }
+        46.907% { opacity: 1; }
+        78.595% { opacity: 1; }
+        81.099%, 100% { opacity: 0; }
       }
       /* Proxy → tree pulse: same windows as chip appear and chip disappear. */
       @keyframes pg42 {
-        0%, 15.46% { opacity: 0; stroke-dashoffset: 0; }
-        15.47% { opacity: 1; stroke-dashoffset: 0; }
-        19.34% { opacity: 1; stroke-dashoffset: -100; }
-        19.35%, 100% { opacity: 0; stroke-dashoffset: 0; }
+        9.95%, 23.872% { opacity: 0; stroke-dashoffset: 0; }
+        23.881% { opacity: 1; stroke-dashoffset: 0; }
+        27.366% { opacity: 1; stroke-dashoffset: -100; }
+        27.375%, 100% { opacity: 0; stroke-dashoffset: 0; }
       }
       @keyframes pg43 {
-        0%, 35.90% { opacity: 0; stroke-dashoffset: 0; }
-        35.91% { opacity: 1; stroke-dashoffset: 0; }
-        39.78% { opacity: 1; stroke-dashoffset: -100; }
-        39.79%, 100% { opacity: 0; stroke-dashoffset: 0; }
+        9.95%, 42.278% { opacity: 0; stroke-dashoffset: 0; }
+        42.287% { opacity: 1; stroke-dashoffset: 0; }
+        45.772% { opacity: 1; stroke-dashoffset: -100; }
+        45.781%, 100% { opacity: 0; stroke-dashoffset: 0; }
       }
       @keyframes pg42stop {
-        0%, 58.00% { opacity: 0; stroke-dashoffset: 0; }
-        58.01% { opacity: 1; stroke-dashoffset: 0; }
-        60.77% { opacity: 1; stroke-dashoffset: -100; }
-        60.78%, 100% { opacity: 0; stroke-dashoffset: 0; }
+        9.95%, 62.179% { opacity: 0; stroke-dashoffset: 0; }
+        62.188% { opacity: 1; stroke-dashoffset: 0; }
+        64.673% { opacity: 1; stroke-dashoffset: -100; }
+        64.682%, 100% { opacity: 0; stroke-dashoffset: 0; }
       }
       @keyframes pg43stop {
-        0%, 76.23% { opacity: 0; stroke-dashoffset: 0; }
-        76.24% { opacity: 1; stroke-dashoffset: 0; }
-        79.01% { opacity: 1; stroke-dashoffset: -100; }
-        79.02%, 100% { opacity: 0; stroke-dashoffset: 0; }
+        9.95%, 78.595% { opacity: 0; stroke-dashoffset: 0; }
+        78.604% { opacity: 1; stroke-dashoffset: 0; }
+        81.099% { opacity: 1; stroke-dashoffset: -100; }
+        81.108%, 100% { opacity: 0; stroke-dashoffset: 0; }
       }
       @keyframes fd {
         0% { opacity: 1; animation-timing-function: ease-out; }
-        2.76%, 97.24% { opacity: 0; animation-timing-function: ease-in; }
+        2.488%, 97.512% { opacity: 0; animation-timing-function: ease-in; }
         100% { opacity: 1; }
       }
       @media (prefers-reduced-motion: reduce) {
