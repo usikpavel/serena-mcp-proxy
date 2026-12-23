@@ -34,6 +34,7 @@ public class SearchFilterTests : IDisposable
         string subDir = Path.Combine(_tempDir, "src", "sub");
         Directory.CreateDirectory(subDir);
         File.WriteAllText(Path.Combine(subDir, "nested.cs"), "class Nested { void Run() { } }");
+        File.WriteAllText(Path.Combine(subDir, "README.md"), "## Run book");
 
         var loggerFactory = NullLoggerFactory.Instance;
         var config = new SerenaConfig(NullLogger<SerenaConfig>.Instance);
@@ -77,6 +78,48 @@ public class SearchFilterTests : IDisposable
 
         Assert.Contains("nested.cs", result);
         Assert.DoesNotContain("app.cs", result);
+    }
+
+    [Fact]
+    public async Task IncludeGlob_BraceAlternatives_MatchSeveralExtensions()
+    {
+        var result = await _searchTool.ExecuteAsync(new Dictionary<string, object?>
+        {
+            ["substring_pattern"] = "Run",
+            ["paths_include_glob"] = "*.{cs,json}",
+        });
+
+        Assert.Contains("app.cs", result);
+        Assert.Contains("data.json", result);
+        Assert.DoesNotContain("style.min.js", result);
+        Assert.DoesNotContain("utils.py", result);
+    }
+
+    [Fact]
+    public async Task IncludeGlob_NameGlobWithRelativePath_MatchesFileInThatDirectory()
+    {
+        var result = await _searchTool.ExecuteAsync(new Dictionary<string, object?>
+        {
+            ["substring_pattern"] = "Run",
+            ["relative_path"] = "src/sub",
+            ["paths_include_glob"] = "README.md",
+        });
+
+        Assert.Contains("src/sub/README.md", result);
+        Assert.DoesNotContain("nested.cs", result);
+    }
+
+    [Fact]
+    public async Task InvalidGlob_ReturnsClearError()
+    {
+        var result = await _searchTool.ExecuteAsync(new Dictionary<string, object?>
+        {
+            ["substring_pattern"] = "Run",
+            ["paths_include_glob"] = "*.{cs,json",
+        });
+
+        Assert.StartsWith("invalid glob:", result);
+        Assert.Contains("unbalanced '{'", result);
     }
 
     [Fact]

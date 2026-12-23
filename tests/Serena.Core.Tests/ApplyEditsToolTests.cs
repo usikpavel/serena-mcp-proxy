@@ -192,6 +192,32 @@ public sealed class ApplyEditsToolTests : IDisposable
     }
 
     [Fact]
+    public async Task QuotesAndNewlinesInRepl_ApplyForReplaceContentAndApplyEdits()
+    {
+        Write("Quotes.cs", "internal static class JobText\n{\n}\n");
+
+        string replaced = await _replaceContent.ExecuteAsync(new Dictionary<string, object?>
+        {
+            ["relative_path"] = "Quotes.cs",
+            ["needle"] = "internal static class JobText\n{",
+            ["repl"] = "internal static class JobText\n{\n    // marker: \"(no matches)\"\n",
+        });
+        replaced.Should().StartWith("Replaced 1 occurrence(s)");
+        Read("Quotes.cs").Should().Contain("// marker: \"(no matches)\"");
+
+        string applied = await _applyEdits.ExecuteAsync(new Dictionary<string, object?>
+        {
+            ["edits"] = new List<object?>
+            {
+                Edit("Quotes.cs", "// marker: \"(no matches)\"", "// marker: \"(quoted)\""),
+            },
+            ["report_diagnostics"] = false,
+        });
+        applied.Should().StartWith("Applied 1 of 1 edit(s)");
+        Read("Quotes.cs").Should().Contain("// marker: \"(quoted)\"");
+    }
+
+    [Fact]
     public void FormatContext_MarksEveryChangedLine_OfAMultiLineReplacement()
     {
         string content = "x\nfirst\nsecond\ny\n";

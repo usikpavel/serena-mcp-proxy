@@ -181,7 +181,7 @@ public sealed class FindFileTool : ToolBase
         {
             compiledMask = new Regex(FileSystemHelpers.GlobToRegex(fileMask), RegexOptions.IgnoreCase);
         }
-        catch (RegexParseException ex)
+        catch (ArgumentException ex)
         {
             return Task.FromResult($"invalid glob: {ex.Message}");
         }
@@ -229,8 +229,8 @@ public sealed class SearchForPatternTool : ToolBase
         new("context_lines_before", "Number of lines of context before each match. Hard-capped at 500.", typeof(int), Required: false, DefaultValue: 0),
         new("context_lines_after", "Number of lines of context after each match. Hard-capped at 500.", typeof(int), Required: false, DefaultValue: 0),
         new("max_answer_chars", "Max characters for the result. Default 100,000; pass -1 to disable.", typeof(int), Required: false, DefaultValue: DefaultMaxAnswerChars),
-        new("paths_include_glob", "Only search files whose name matches this glob pattern (e.g. '*.cs').", typeof(string), Required: false, DefaultValue: ""),
-        new("paths_exclude_glob", "Exclude files whose name matches this glob pattern (e.g. '*.min.js').", typeof(string), Required: false, DefaultValue: ""),
+        new("paths_include_glob", "Only search files whose name matches this glob pattern (e.g. '*.cs', '*.{cs,html}'); a pattern with a directory (e.g. 'src/*.cs') matches the path from the project root.", typeof(string), Required: false, DefaultValue: ""),
+        new("paths_exclude_glob", "Exclude files whose name matches this glob pattern (e.g. '*.min.js'); a pattern with a directory matches the path from the project root.", typeof(string), Required: false, DefaultValue: ""),
         new("restrict_search_to_code_files", "When true, only search files that the language server can analyze.", typeof(bool), Required: false, DefaultValue: false),
     ];
 
@@ -262,7 +262,19 @@ public sealed class SearchForPatternTool : ToolBase
             : ResolvePath(relativePath);
         var regex = new Regex(pattern, RegexOptions.Singleline | RegexOptions.Multiline, TimeSpan.FromSeconds(10));
 
-        var filesToSearch = EnumerateSearchFiles(searchRoot, projectRoot, includeGlob, excludeGlob, codeFilesOnly);
+        GlobFilter? includeFilter;
+        GlobFilter? excludeFilter;
+        try
+        {
+            includeFilter = string.IsNullOrEmpty(includeGlob) ? null : GlobFilter.Compile(includeGlob);
+            excludeFilter = string.IsNullOrEmpty(excludeGlob) ? null : GlobFilter.Compile(excludeGlob);
+        }
+        catch (ArgumentException ex)
+        {
+            return $"invalid glob: {ex.Message}";
+        }
+
+        var filesToSearch = EnumerateSearchFiles(searchRoot, projectRoot, includeFilter, excludeFilter, codeFilesOnly);
         var results = await CollectMatchesAsync(filesToSearch, regex, contextBefore, contextAfter, projectRoot, ct);
 
         string result = ToJson(results);
@@ -270,22 +282,20 @@ public sealed class SearchForPatternTool : ToolBase
     }
 
     private IEnumerable<string> EnumerateSearchFiles(
-        string searchRoot, string projectRoot, string includeGlob, string excludeGlob, bool codeFilesOnly)
+        string searchRoot, string projectRoot, GlobFilter? includeFilter, GlobFilter? excludeFilter, bool codeFilesOnly)
     {
         IEnumerable<string> files = File.Exists(searchRoot)
             ? [searchRoot]
             : EnumerateSearchTree(searchRoot, projectRoot);
 
-        if (!string.IsNullOrEmpty(includeGlob))
+        if (includeFilter is not null)
         {
-            files = files.Where(f => FileSystemHelpers.MatchesGlob(
-                Path.GetRelativePath(projectRoot, f).Replace('\\', '/'), includeGlob));
+            files = files.Where(f => includeFilter.IsMatch(Path.GetRelativePath(projectRoot, f)));
         }
 
-        if (!string.IsNullOrEmpty(excludeGlob))
+        if (excludeFilter is not null)
         {
-            files = files.Where(f => !FileSystemHelpers.MatchesGlob(
-                Path.GetRelativePath(projectRoot, f).Replace('\\', '/'), excludeGlob));
+            files = files.Where(f => !excludeFilter.IsMatch(Path.GetRelativePath(projectRoot, f)));
         }
 
         if (codeFilesOnly)
@@ -545,35 +555,114 @@ internal static class FileSystemHelpers
         }
     }
 
-    public static bool MatchesGlob(string fileName, string pattern)
-    {
-        return Regex.IsMatch(fileName, GlobToRegex(pattern), RegexOptions.IgnoreCase);
-    }
+    public static bool MatchesGlob(string relativePath, string pattern) =>
+        GlobFilter.Compile(pattern).IsMatch(relativePath);
 
     /// <summary>
-    /// Translates a glob pattern (`*`, `?`, `[seq]` character classes) to a regex
-    /// anchored on both ends. Throws <see cref="RegexParseException"/> if the
-    /// translated pattern is not a valid regex (e.g. unbalanced `[`).
+    /// Translates a glob pattern (`*`, `?`, `[seq]` character classes, `{a,b}` alternatives) to a regex
+    /// anchored on both ends. Throws <see cref="ArgumentException"/> if the pattern is not valid
+    /// (e.g. unbalanced `[`, `{` or `}`).
     /// </summary>
     public static string GlobToRegex(string pattern)
     {
         var sb = new StringBuilder("^");
-        foreach (char c in pattern)
+        AppendGlob(sb, pattern.AsSpan());
+        sb.Append('$');
+        return sb.ToString();
+    }
+
+    private static void AppendGlob(StringBuilder sb, ReadOnlySpan<char> pattern)
+    {
+        for (int i = 0; i < pattern.Length; i++)
         {
+            char c = pattern[i];
             switch (c)
             {
                 case '*': sb.Append(".*"); break;
                 case '?': sb.Append('.'); break;
                 case '[':
-                case ']':
-                    sb.Append(c);
+                    int classEnd = pattern[i..].IndexOf(']');
+                    if (classEnd < 0) { throw new ArgumentException("unbalanced '[' in glob pattern"); }
+                    sb.Append(pattern.Slice(i, classEnd + 1));
+                    i += classEnd;
                     break;
+                case ']':
+                    throw new ArgumentException("unbalanced ']' in glob pattern");
+                case '{':
+                    sb.Append("(?:");
+                    AppendAlternatives(sb, pattern, i);
+                    i = FindClosingBrace(pattern, i);
+                    break;
+                case '}':
+                    throw new ArgumentException("unbalanced '}' in glob pattern");
                 default:
                     sb.Append(Regex.Escape(c.ToString()));
                     break;
             }
         }
-        sb.Append('$');
-        return sb.ToString();
+    }
+
+    private static void AppendAlternatives(StringBuilder sb, ReadOnlySpan<char> pattern, int open)
+    {
+        int close = FindClosingBrace(pattern, open);
+        if (close < 0) { throw new ArgumentException("unbalanced '{' in glob pattern"); }
+
+        int depth = 0;
+        int start = open + 1;
+        for (int i = start; i < close; i++)
+        {
+            char c = pattern[i];
+            if (c == '{') { depth++; }
+            else if (c == '}') { depth--; }
+            else if (c == ',' && depth == 0)
+            {
+                AppendGlob(sb, pattern[start..i]);
+                sb.Append('|');
+                start = i + 1;
+            }
+        }
+        AppendGlob(sb, pattern[start..close]);
+        sb.Append(')');
+    }
+
+    private static int FindClosingBrace(ReadOnlySpan<char> pattern, int open)
+    {
+        int depth = 0;
+        for (int i = open; i < pattern.Length; i++)
+        {
+            if (pattern[i] == '{') { depth++; }
+            else if (pattern[i] == '}' && --depth == 0) { return i; }
+        }
+        return -1;
+    }
+}
+
+/// <summary>
+/// A compiled glob filter: a pattern with a directory (`src/*.cs`) matches the path relative to the
+/// project root; a pattern without one (`*.cs`, `README.md`) matches the file name at any depth.
+/// </summary>
+internal sealed class GlobFilter
+{
+    private readonly Regex _regex;
+    private readonly bool _matchPath;
+
+    private GlobFilter(Regex regex, bool matchPath)
+    {
+        _regex = regex;
+        _matchPath = matchPath;
+    }
+
+    public static GlobFilter Compile(string pattern)
+    {
+        string normalized = pattern.Replace('\\', '/');
+        var regex = new Regex(FileSystemHelpers.GlobToRegex(normalized), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return new GlobFilter(regex, normalized.Contains('/'));
+    }
+
+    public bool IsMatch(string relativePath)
+    {
+        string normalized = relativePath.Replace('\\', '/');
+        string candidate = _matchPath ? normalized : Path.GetFileName(normalized);
+        return _regex.IsMatch(candidate);
     }
 }

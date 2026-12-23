@@ -38,8 +38,8 @@ public sealed class ReplaceInFilesTool : ToolBase
         new("expected_count", "Number of files that must change; -1 disables the guard. When it differs, nothing is written.", typeof(int), Required: false, DefaultValue: -1),
         new("mode", "Either 'literal' or 'regex'.", typeof(string), Required: false, DefaultValue: "literal"),
         new("relative_path", "Directory (or file) to search in. Defaults to the project root.", typeof(string), Required: false, DefaultValue: ""),
-        new("paths_include_glob", "Only touch files whose relative path matches this glob (e.g. '*.md').", typeof(string), Required: false, DefaultValue: ""),
-        new("paths_exclude_glob", "Skip files whose relative path matches this glob.", typeof(string), Required: false, DefaultValue: ""),
+        new("paths_include_glob", "Only touch files whose name matches this glob (e.g. '*.md', '*.{md,txt}'); a pattern with a directory (e.g. 'src/*.cs') matches the path from the project root.", typeof(string), Required: false, DefaultValue: ""),
+        new("paths_exclude_glob", "Skip files whose name matches this glob; a pattern with a directory matches the path from the project root.", typeof(string), Required: false, DefaultValue: ""),
         new("allow_multiple_occurrences", "Allow more than one occurrence inside a single file (ignored when occurrence_ids is given).", typeof(bool), Required: false, DefaultValue: false),
         new("dry_run", "Report the occurrences with their ids without writing anything.", typeof(bool), Required: false, DefaultValue: false),
         new("occurrence_ids", "Ids from a dry run: replace only these occurrences. Any unknown or stale id changes nothing.", typeof(List<string>), Required: false),
@@ -75,8 +75,20 @@ public sealed class ReplaceInFilesTool : ToolBase
         string searchRoot = string.IsNullOrEmpty(relativePath) ? projectRoot : ResolvePath(relativePath);
         Encoding encoding = GetProjectEncoding();
 
+        GlobFilter? includeFilter;
+        GlobFilter? excludeFilter;
+        try
+        {
+            includeFilter = string.IsNullOrEmpty(includeGlob) ? null : GlobFilter.Compile(includeGlob);
+            excludeFilter = string.IsNullOrEmpty(excludeGlob) ? null : GlobFilter.Compile(excludeGlob);
+        }
+        catch (ArgumentException ex)
+        {
+            return $"invalid glob: {ex.Message}";
+        }
+
         var files = new List<FileMatches>();
-        foreach (string file in EnumerateFiles(searchRoot, projectRoot, includeGlob, excludeGlob))
+        foreach (string file in EnumerateFiles(searchRoot, projectRoot, includeFilter, excludeFilter))
         {
             ct.ThrowIfCancellationRequested();
 
@@ -298,7 +310,7 @@ public sealed class ReplaceInFilesTool : ToolBase
     }
 
     private IEnumerable<string> EnumerateFiles(
-        string searchRoot, string projectRoot, string includeGlob, string excludeGlob)
+        string searchRoot, string projectRoot, GlobFilter? includeFilter, GlobFilter? excludeFilter)
     {
         List<string> files;
         if (File.Exists(searchRoot))
@@ -312,19 +324,17 @@ public sealed class ReplaceInFilesTool : ToolBase
             files = scanned.Select(relative => Path.Combine(projectRoot, relative)).ToList();
         }
 
-        if (!string.IsNullOrEmpty(includeGlob))
+        if (includeFilter is not null)
         {
             files = files
-                .Where(file => FileSystemHelpers.MatchesGlob(
-                    Path.GetRelativePath(projectRoot, file).Replace('\\', '/'), includeGlob))
+                .Where(file => includeFilter.IsMatch(Path.GetRelativePath(projectRoot, file)))
                 .ToList();
         }
 
-        if (!string.IsNullOrEmpty(excludeGlob))
+        if (excludeFilter is not null)
         {
             files = files
-                .Where(file => !FileSystemHelpers.MatchesGlob(
-                    Path.GetRelativePath(projectRoot, file).Replace('\\', '/'), excludeGlob))
+                .Where(file => !excludeFilter.IsMatch(Path.GetRelativePath(projectRoot, file)))
                 .ToList();
         }
 
