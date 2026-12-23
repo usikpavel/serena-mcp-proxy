@@ -1,5 +1,7 @@
 ![serena-mcp-proxy](assets/serena-banner.png)
 
+![Serena MCP Proxy в работе с issue-worktree: задачи, worktree, ветки git и один прокси на каждое дерево задачи](assets/layout.svg)
+
 # serena-mcp-proxy
 
 [![nuget](https://img.shields.io/nuget/vpre/SerenaMcpProxy)](https://www.nuget.org/packages/SerenaMcpProxy)

@@ -1,5 +1,7 @@
 ![serena-mcp-proxy](assets/serena-banner.png)
 
+![Serena MCP Proxy in the issue-worktree flow: tasks, worktrees, git branches and one proxy for every task tree](assets/layout.svg)
+
 # serena-mcp-proxy
 
 <!-- mcp-name: io.github.usikpavel/serena-mcp-proxy -->
