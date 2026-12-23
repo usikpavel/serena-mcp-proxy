@@ -71,4 +71,4 @@ The table lists the NuGet packages resolved for the proxy and the embedded backe
 | [System.IO.Hashing](https://dot.net/) | 10.0.12 | MIT | |
 | [System.Management](https://dot.net/) | 10.0.0 | MIT | |
 | [TimeZoneConverter](https://github.com/mattjohnsonpint/TimeZoneConverter) | 7.2.0 | MIT | |
-| [YamlDotNet](https://github.com/aaubry/YamlDotNet/wiki) | 16.3.0 | MIT | |
+| [YamlDotNet](https://github.com/aaubry/YamlDotNet/wiki) | 18.1.2 | MIT | |

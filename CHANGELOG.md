@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- `YamlDotNet` is updated to 18.1.2: recursive node hashing could exhaust the stack (GHSA-r5w3-c3gf-w53h).
 - The `FileWriteGate` retry now recognizes sharing violations on Unix as well (`EAGAIN`/`EWOULDBLOCK`), so transient file locks are handled the same way on Linux and on Windows.
 
 ## [0.1.3] - 2026-12-08
