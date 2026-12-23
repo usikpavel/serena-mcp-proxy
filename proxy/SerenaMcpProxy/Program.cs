@@ -838,9 +838,6 @@ if (transport == "http")
     };
     AppDomain.CurrentDomain.ProcessExit += (_, _) => pool.StopOwnInstances();
 
-    // Warm-up: the proxy started together with the window, so the root instance can be started in advance
-    pool.WarmUp(defaultRoot);
-
     var http = new HttpTransport(
         port,
         ProxyInfo.Version,
@@ -850,6 +847,9 @@ if (transport == "http")
         (sessionId, method, id, message, token) => RouteAsync(sessionId, method, id, message, () => Task.FromResult(defaultRoot), token),
         RouteNotification);
 
+    // Warm-up: the proxy started together with the window, so the root instance can be started in advance.
+    // Only after the port opens: a second window must not start an instance it is not going to serve.
+    http.Listening += () => pool.WarmUp(defaultRoot);
     http.Listening += StartSelfNudge;
     await http.RunAsync();
 

@@ -21,8 +21,9 @@ static class ProxyLogFactory
         Rotate(logPath);
 
         var syncRoot = new object();
+        // FileShare.ReadWrite: a second proxy on the same port opens the same log to report "port busy".
         var file = new StreamWriter(
-            new FileStream(logPath, FileMode.Append, FileAccess.Write, FileShare.Read),
+            new FileStream(logPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite),
             new UTF8Encoding(false)) { AutoFlush = true };
 
         return LoggerFactory.Create(builder =>

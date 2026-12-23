@@ -164,6 +164,47 @@ public sealed class HttpSmokeTests
         }
     }
 
+    [Fact]
+    public async Task SecondStartOnBusyPort_ReportsPortBusyWithoutStackTrace()
+    {
+        await using var proxy = await HttpProxySession.StartAsync(ProxySession.RepositoryRoot());
+
+        var executable = ProxySession.ProxyExecutable();
+        var startInfo = new ProcessStartInfo(executable)
+        {
+            WorkingDirectory = Path.GetDirectoryName(executable)!,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        foreach (var argument in new[]
+        {
+            "--transport", "http", "--port", proxy.Port.ToString(), "--root", ProxySession.RepositoryRoot(), "--self-nudge", "off",
+        })
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+        startInfo.Environment["SERENA_PROXY_LOG"] = proxy.LogPath;
+
+        using var second = Process.Start(startInfo)
+            ?? throw new InvalidOperationException($"failed to start the proxy: {executable}");
+        var stdout = second.StandardOutput.ReadToEndAsync();
+        var stderr = second.StandardError.ReadToEndAsync();
+
+        await second.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+
+        var output = await stdout + "\n" + await stderr;
+        Assert.Equal(0, second.ExitCode);
+        Assert.DoesNotContain("Unhandled exception", output);
+        Assert.Contains($"port {proxy.Port} did not open", output);
+        Assert.Contains("close another window", output);
+        Assert.Contains($"port {proxy.Port} did not open", proxy.LogText);
+
+        using var health = await proxy.Client.GetAsync("health");
+        Assert.True(health.IsSuccessStatusCode);
+    }
+
     static bool IsError(JsonObject response) => response["result"]?["isError"]?.GetValue<bool>() ?? false;
 
     static string AllText(JsonObject response) => response["result"]?["content"] is JsonArray content
