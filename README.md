@@ -130,7 +130,7 @@ In HTTP mode the default root is only a fallback. **Every `tools/call` must carr
 { "name": "find_symbol", "arguments": { "root": "D:\\work\\my-repo", "name_path_pattern": "MyClass" } }
 ```
 
-Without `root` the proxy refuses the call and says what to pass. The first call in a new folder may answer "the instance is still starting - retry the call". Wait a few seconds and repeat, or call `serena_health` first.
+Every tool schema marks `root` as required. Without `root` the proxy refuses the call, names the arguments that arrived, and says what to pass. The first call in a new folder may answer "the instance is still starting - retry the call". Wait a few seconds and repeat, or call `serena_health` first.
 
 ## Commands
 

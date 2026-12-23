@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.CommandLine;
@@ -320,63 +321,7 @@ void SetToolsSnapshot(JsonNode? tools)
     lock (toolsGate) { toolsSnapshot ??= array.DeepClone() as JsonArray; }
 }
 
-// --- tools ---
-
-// Every tool schema gets a required root: the call goes to the right tree by it (clients share one entry
-// point, so the root comes in the call; without root the proxy refuses)
-static JsonNode WithRootArgument(JsonNode? tools)
-{
-    if (tools is not JsonArray array) { return new JsonArray(); }
-
-    foreach (var tool in array)
-    {
-        if (tool?["inputSchema"] is not JsonObject schema) { continue; }
-
-        if (schema["properties"] is not JsonObject properties)
-        {
-            properties = new JsonObject();
-            schema["properties"] = properties;
-        }
-
-        properties["root"] = new JsonObject
-        {
-            ["type"] = "string",
-            ["description"] = "Directory to run the call in (project or worktree root, not a file path). "
-                + "Required in every call: without root the proxy returns an error and does not run the call.",
-        };
-    }
-
-    return array;
-}
-
-// A proxy tool: instance readiness for a directory. The client decides server availability by tools/list,
-// so "alive, but the instance is still starting" is reported by a separate tool instead of an error of the
-// base request (author decision 01.11.2026).
-static JsonNode WithProxyTools(JsonNode? tools)
-{
-    var array = tools as JsonArray ?? new JsonArray();
-
-    array.Add(new JsonObject
-    {
-        ["name"] = "serena_health",
-        ["description"] = "Proxy state and Serena instance readiness for a directory: the proxy is alive, "
-            + "and the instance is ready or still starting. Call it when another tool answered \"retry the call\".",
-        ["inputSchema"] = new JsonObject
-        {
-            ["type"] = "object",
-            ["properties"] = new JsonObject
-            {
-                ["root"] = new JsonObject
-                {
-                    ["type"] = "string",
-                    ["description"] = "Directory (for example, a worktree). Required: without root the proxy returns an error.",
-                },
-            },
-        },
-    });
-
-    return array;
-}
+// --- tools --- (see ToolSchemas.cs)
 
 // An argument path belongs to another tree: silently working in the wrong directory is not allowed.
 // Returns a note for the agent (appended to the tool answer); every foreign path is written to the log
@@ -455,6 +400,14 @@ static string? AsString(JsonNode? node) =>
 static string NodeText(JsonNode? node) =>
     node is null ? "none" : Truncate(node.ToJsonString(), 120);
 
+// Arguments that arrived with a call rejected for a missing root: the names and the size show the call
+// reached the proxy intact (a large package is not truncated); only root is missing
+static string ReceivedArguments(JsonObject? arguments) =>
+    arguments is null || arguments.Count == 0
+        ? "no arguments"
+        : $"arguments: {string.Join(", ", arguments.Select(pair => pair.Key))} "
+          + $"({Encoding.UTF8.GetByteCount(arguments.ToJsonString())} bytes)";
+
 static string Truncate(string value, int max) =>
     value.Length <= max ? value : value[..max] + "...";
 
@@ -531,7 +484,7 @@ async Task<JsonObject?> HandleListToolsAsync(JsonNode? id, Func<Task<string>> se
     var snapshot = SnapshotTools();
     if (snapshot is not null)
     {
-        return Ok(id, new JsonObject { ["tools"] = WithProxyTools(WithRootArgument(snapshot)) });
+        return Ok(id, new JsonObject { ["tools"] = ToolSchemas.WithProxyTools(ToolSchemas.WithRootArgument(snapshot)) });
     }
 
     var root = await sessionRoot();
@@ -542,7 +495,7 @@ async Task<JsonObject?> HandleListToolsAsync(JsonNode? id, Func<Task<string>> se
     SetToolsSnapshot(tools);
     log.LogInformation("tools/list: received from Serena ({Count} tools)", (tools as JsonArray)?.Count ?? 0);
 
-    return Ok(id, new JsonObject { ["tools"] = WithProxyTools(WithRootArgument(tools?.DeepClone())) });
+    return Ok(id, new JsonObject { ["tools"] = ToolSchemas.WithProxyTools(ToolSchemas.WithRootArgument(tools?.DeepClone())) });
 }
 
 // The serena_health answer: JSON in one text block - the agent reads the state without parsing logs
@@ -654,7 +607,8 @@ async Task<JsonObject?> HandleCallToolAsync(string sessionId, JsonNode? id, Json
             HttpTransport.Session(sessionId), toolName, id?.ToJsonString() ?? "none");
 
         return Ok(id, ToolError(
-            "serena-mcp-proxy: the root argument is required but was not passed. "
+            "serena-mcp-proxy: the root argument is required but was not passed; "
+            + $"the call came with {ReceivedArguments(arguments)}. "
             + "Pass root=\"D:\\path\\to\\directory\" (a project or worktree root, not a file path) "
             + "in every tool call. Without root the proxy does not run calls; "
             + $"the default root ({defaultRoot}) is not substituted."));

@@ -8,6 +8,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - `YamlDotNet` is updated to 18.1.2: recursive node hashing could exhaust the stack (GHSA-r5w3-c3gf-w53h).
 - The `FileWriteGate` retry now recognizes sharing violations on Unix as well (`EAGAIN`/`EWOULDBLOCK`), so transient file locks are handled the same way on Linux and on Windows.
+- `search_for_pattern` and `replace_in_files`: glob filters support brace alternatives (`*.{cs,html,js,json}`), a glob without a directory matches the file name at any depth, and an invalid glob returns a clear error instead of an empty result.
+- Proxy tool schemas list `root` as a required argument, and a call without `root` names the arguments that arrived and their size, so a large package is not mistaken for a truncation.
 
 ## [0.1.3] - 2026-12-08
 

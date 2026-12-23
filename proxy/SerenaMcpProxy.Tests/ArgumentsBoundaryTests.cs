@@ -57,6 +57,26 @@ public sealed class ArgumentsBoundaryTests
     }
 
     [Fact]
+    public async Task EscapedQuotesInRepl_ReachProxyIntact()
+    {
+        await using var proxy = ProxySession.Start();
+        await proxy.InitializeAsync();
+
+        var response = await proxy.CallToolAsync("serena_health", new JsonObject
+        {
+            ["root"] = ProxySession.RepositoryRoot(),
+            ["relative_path"] = "Tools/sshjobs/SshJobs/Features/Jobs/JobText.cs",
+            ["needle"] = "internal static class JobText\n{",
+            ["repl"] = "internal static class JobText\n{\n    // marker: \"(no matches)\"\n",
+        });
+
+        var result = response["result"]!.AsObject();
+        Assert.False(result["isError"]?.GetValue<bool>() ?? false);
+        Assert.Contains("marker:", proxy.LogText);
+        Assert.Contains("(no matches)", proxy.LogText);
+    }
+
+    [Fact]
     public async Task NonObjectArguments_ReturnActionableError()
     {
         await using var proxy = ProxySession.Start();

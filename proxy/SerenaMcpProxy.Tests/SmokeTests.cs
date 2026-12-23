@@ -44,6 +44,29 @@ public sealed class SmokeTests
     }
 
     [Fact]
+    public async Task CallWithoutRoot_ListsReceivedArgumentsAndSize()
+    {
+        await using var proxy = ProxySession.Start();
+        await proxy.InitializeAsync();
+
+        var response = await proxy.CallToolAsync("apply_edits", new JsonObject
+        {
+            ["edits"] = new JsonArray(new JsonObject
+            {
+                ["relative_path"] = "A.cs",
+                ["needle"] = "a",
+                ["repl"] = "b",
+            }),
+        });
+
+        string text = AllText(response);
+        Assert.True(IsError(response));
+        Assert.Contains("root argument is required", text);
+        Assert.Contains("arguments: edits", text);
+        Assert.Contains("bytes", text);
+    }
+
+    [Fact]
     public async Task ArgumentsNotObject_ReturnActionableError()
     {
         await using var proxy = ProxySession.Start();
