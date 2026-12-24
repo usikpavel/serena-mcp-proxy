@@ -19,6 +19,7 @@ This repository is a fork of [d-german/serena-dotnet](https://github.com/d-germa
 | Bulk edit | `replace_in_files` with `expected_count`, `dry_run`, occurrence ids | safe mass replacements |
 | Tool contract | defaults and aliases (`project_name`, `tool_params_json`), rename/delete in `Partial` | fewer failed calls |
 | Small fixes | invariant `uptime`, `MessagePack` pin | stability |
+| On-demand occurrence index | `find_occurrences` builds the occurrence table on its first call in a project with no index (C# parser outlines, no language server) | fresh worktrees work without `project index` |
 
 Upstream features we rely on and do not duplicate: `get_file_diagnostics`, `apply_edits`, `find_occurrences`, parser-based C# outlines, the SQLite symbol cache, the project file watcher, and `SERENA_CSHARP_SOLUTIONS`.
 

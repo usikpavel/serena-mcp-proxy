@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `find_occurrences` in a fresh worktree (no `.serena` index yet) no longer fails with "no occurrence table": the first call builds the occurrence index from the source text, with C# outlines from the parser and no language server started. An index built before 0.6.0 without occurrence rows is backfilled from text; a project with no source files or a failed build returns the `search_for_pattern` workaround instead of the `serena-dotnet project index` command, which the proxy package does not install.
+
 ## [0.1.5] - 2026-12-23
 
 ### Fixed

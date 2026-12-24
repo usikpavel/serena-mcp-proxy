@@ -34,6 +34,9 @@ public sealed class SerenaAgent : IAsyncDisposable
     private readonly List<IPreToolUseHook> _hooks = [];
     private readonly SemaphoreSlim _projectLock = new(1, 1);
     private Project.ProjectFileWatcher? _fileWatcher;
+    // One on-demand occurrence index build per activation: an empty project has no
+    // rows to show, and retrying on every find_occurrences call would rescan it each time.
+    private bool _occurrenceIndexAttempted;
 
     public SerenaAgent(
         SerenaConfig config,
@@ -167,6 +170,7 @@ public sealed class SerenaAgent : IAsyncDisposable
                 // Always restore the previous state, even if disposal failed.
                 _agent._activeProject = _previousProject;
                 _agent._lsManager = _previousLsManager;
+                _agent._occurrenceIndexAttempted = false;
                 _agent.RestoreFileWatcher();
             }
         }
@@ -204,9 +208,10 @@ public sealed class SerenaAgent : IAsyncDisposable
             if (_activeProject is not null && _lsManager is not null && IsSameRoot(_activeProject.Root, projectRoot))
             {
                 IndexReconciliations = ReconcileIndexesWithDisk(_activeProject, _lsManager);
+                _occurrenceIndexAttempted = false;
                 if (_fileWatcher is null)
                 {
-                    StartFileWatcher(_activeProject);
+                    StartFileWatcher(_activeProject, IndexReconciliations.Keys);
                 }
                 _logger.LogInformation("Project already active, index reconciled: {Path}", projectRoot);
                 return Result.Success();
@@ -226,7 +231,8 @@ public sealed class SerenaAgent : IAsyncDisposable
 
             _logger.LogInformation("Activated project: {Path}", projectRoot);
             IndexReconciliations = ReconcileIndexesWithDisk(_activeProject, _lsManager);
-            StartFileWatcher(_activeProject);
+            _occurrenceIndexAttempted = false;
+            StartFileWatcher(_activeProject, IndexReconciliations.Keys);
             return Result.Success();
         }
         finally
@@ -292,9 +298,14 @@ public sealed class SerenaAgent : IAsyncDisposable
     /// serena's own tools, so they reach the index as they land instead of at
     /// the next activation. Only a project with an index has one.
     /// </summary>
-    private void StartFileWatcher(SerenaProject project)
+    private void StartFileWatcher(SerenaProject project, IEnumerable<Language> languages)
     {
-        if (IndexReconciliations.Count == 0)
+        if (_fileWatcher is not null)
+        {
+            return;
+        }
+        var watched = languages.ToList();
+        if (watched.Count == 0)
         {
             return;
         }
@@ -310,7 +321,7 @@ public sealed class SerenaAgent : IAsyncDisposable
                         ReconcileIndexesWithDisk(project, manager);
                     }
                 }),
-                IndexReconciliations.Keys,
+                watched,
                 _loggerFactory.CreateLogger<Project.ProjectFileWatcher>());
         }
         catch (Exception ex)
@@ -331,7 +342,7 @@ public sealed class SerenaAgent : IAsyncDisposable
         if (_activeProject is not null && _lsManager is not null)
         {
             IndexReconciliations = ReconcileIndexesWithDisk(_activeProject, _lsManager);
-            StartFileWatcher(_activeProject);
+            StartFileWatcher(_activeProject, IndexReconciliations.Keys);
         }
     }
 
@@ -483,6 +494,72 @@ public sealed class SerenaAgent : IAsyncDisposable
         _lsManager?.GetOrLoadSymbolCache(language);
 
     /// <summary>
+    /// Builds the occurrence table on demand when the active project has no index yet
+    /// (a fresh worktree), so find_occurrences works without a separate project index
+    /// run. C# outlines come from the parser, not from Roslyn. Tried once per activation:
+    /// an empty project is not rescanned on every call. Returns true when an occurrence
+    /// table is available after the attempt.
+    /// </summary>
+    public async Task<bool> EnsureOccurrenceIndexAsync(
+        IReadOnlyList<Language> languages, CancellationToken ct = default)
+    {
+        await _projectLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            if (_activeProject is null || _lsManager is null)
+            {
+                return false;
+            }
+            if (HasOccurrenceTable(languages, _lsManager))
+            {
+                return true;
+            }
+            if (_occurrenceIndexAttempted)
+            {
+                return false;
+            }
+            _occurrenceIndexAttempted = true;
+
+            try
+            {
+                var indexed = await Project.ProjectIndexer.IndexOccurrencesWithoutServerAsync(
+                    _activeProject, _lsManager, languages, ct).ConfigureAwait(false);
+                if (indexed.Count > 0)
+                {
+                    StartFileWatcher(_activeProject, indexed);
+                    _logger.LogInformation(
+                        "Built occurrence index on demand for {Path} ({Languages})",
+                        _activeProject.Root, string.Join(", ", indexed.Select(l => l.ToIdentifier())));
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "On-demand occurrence index failed for {Path}", _activeProject.Root);
+            }
+
+            return HasOccurrenceTable(languages, _lsManager);
+        }
+        finally
+        {
+            _projectLock.Release();
+        }
+    }
+
+    private static bool HasOccurrenceTable(
+        IReadOnlyList<Language> languages, Project.LanguageServerManager manager)
+    {
+        foreach (var language in languages)
+        {
+            var cache = manager.GetOrLoadSymbolCache(language);
+            if (cache is not null && cache.Occurrences.RowCount() > 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
     /// Records a file write without starting a language server. The active
     /// project's symbol cache drops the file's stale outline immediately,
     /// rebuilds it only when the matching language server is already warm,
@@ -614,6 +691,7 @@ public sealed class SerenaAgent : IAsyncDisposable
                     _activeProject.Root,
                     _lsRegistry,
                     _loggerFactory);
+                _occurrenceIndexAttempted = false;
                 _logger.LogInformation("Language server manager has been reset");
 
                 // A restart that leaves the server NotStarted makes every later edit
@@ -661,6 +739,7 @@ public sealed class SerenaAgent : IAsyncDisposable
                     _activeProject.Root,
                     _lsRegistry,
                     _loggerFactory);
+                _occurrenceIndexAttempted = false;
                 _logger.LogWarning("Language server manager has been force-reset");
             }
             else

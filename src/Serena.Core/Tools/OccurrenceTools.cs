@@ -19,7 +19,9 @@ public sealed class FindOccurrencesTool : ToolBase
     public override string Description =>
         "Lists where an identifier occurs across the indexed project: file, one-based line, the enclosing symbol, " +
         "whether the line declares it, and the source line. Comes from the occurrence table built at index time, " +
-        "so it needs no language server and answers in milliseconds. Textual: same-named members of unrelated " +
+        "so it needs no language server and answers in milliseconds. In a project with no index yet (a fresh " +
+        "worktree) the first call builds it from the source text; C# outlines come from the parser, no language " +
+        "server starts. Textual: same-named members of unrelated " +
         "types are all listed. Use it before changing a signature to see every call site, and use " +
         "find_referencing_symbols when you need Roslyn to disambiguate.";
 
@@ -32,7 +34,7 @@ public sealed class FindOccurrencesTool : ToolBase
         new("max_answer_chars", "Max characters for the result. -1 for no limit.", typeof(int), Required: false, DefaultValue: -1),
     ];
 
-    protected override Task<string> ApplyAsync(IReadOnlyDictionary<string, object?> arguments, CancellationToken ct)
+    protected override async Task<string> ApplyAsync(IReadOnlyDictionary<string, object?> arguments, CancellationToken ct)
     {
         string name = GetRequired<string>(arguments, "name");
         string relativePath = GetOptional(arguments, "relative_path", "");
@@ -43,9 +45,12 @@ public sealed class FindOccurrencesTool : ToolBase
         string root = RequireProjectRoot();
         string? scope = string.IsNullOrWhiteSpace(relativePath) ? null : ResolvePath(relativePath);
 
+        var languages = CandidateLanguages();
+        await Context.Agent.EnsureOccurrenceIndexAsync(languages, ct).ConfigureAwait(false);
+
         var hits = new List<Dictionary<string, object?>>();
         bool anyTable = false;
-        foreach (var language in CandidateLanguages())
+        foreach (var language in languages)
         {
             var cache = Context.Agent.GetSymbolCache(language);
             if (cache is null)
@@ -82,9 +87,10 @@ public sealed class FindOccurrencesTool : ToolBase
 
         if (hits.Count == 0)
         {
-            return Task.FromResult(anyTable
+            return anyTable
                 ? $"No indexed occurrence of '{name}'."
-                : "The symbol index has no occurrence table yet. Run 'serena-dotnet project index <root>' (0.6.0 or later) and activate the project again.");
+                : "The symbol index has no occurrence table yet (the project has no source files or indexing failed). " +
+                  "Use 'search_for_pattern' for now; check the server log if the index could not be built.";
         }
 
         hits.Sort((a, b) =>
@@ -101,17 +107,17 @@ public sealed class FindOccurrencesTool : ToolBase
             ["occurrences"] = shown,
         };
         string result = JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
-        return Task.FromResult(LimitLength(result, maxChars,
+        return LimitLength(result, maxChars,
             () => JsonSerializer.Serialize(new Dictionary<string, object?>
             {
                 ["total"] = hits.Count,
                 ["files_with_counts"] = hits.GroupBy(h => (string)h["relative_path"]!, StringComparer.OrdinalIgnoreCase)
                     .ToDictionary(g => g.Key, g => g.Count()),
             }, new JsonSerializerOptions { WriteIndented = true }),
-            () => $"{hits.Count} occurrence(s) of '{name}'"));
+            () => $"{hits.Count} occurrence(s) of '{name}'");
     }
 
-    private IEnumerable<Language> CandidateLanguages()
+    private IReadOnlyList<Language> CandidateLanguages()
     {
         var configured = Context.ActiveProject?.GetConfiguredLanguages() ?? [];
         if (configured.Count > 0)

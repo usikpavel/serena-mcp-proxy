@@ -397,7 +397,39 @@ public sealed class ProjectIndexer
         Action<IndexProgress>? onProgress, CancellationToken ct)
     {
         var gate = new object();
+        await OutlineCSharpFilesAsync(files, projectRoot, parallelism, cache, (file, error) =>
+        {
+            lock (gate)
+            {
+                fileIndex++;
+                if (error is null)
+                {
+                    filesPerLanguage[language]++;
+                }
+                else
+                {
+                    failures.Add(new IndexFailure(file, error));
+                }
+                onProgress?.Invoke(new IndexProgress(fileIndex, totalMapped, file, language, error is null, error));
+            }
+        }, ct).ConfigureAwait(false);
+
+        return fileIndex;
+    }
+
+    /// <summary>
+    /// Outlines C# files with the parser and stores each outline in <paramref name="cache"/>
+    /// (which also captures its occurrence rows). Saves at checkpoints and at the end.
+    /// Returns the number of outlined files; a file that cannot be read is reported to
+    /// <paramref name="onFile"/> and skipped.
+    /// </summary>
+    private static async Task<int> OutlineCSharpFilesAsync(
+        IReadOnlyList<string> files, string projectRoot, int parallelism,
+        SymbolCache<UnifiedSymbolInformation[]> cache,
+        Action<string, string?>? onFile, CancellationToken ct)
+    {
         int sinceCheckpoint = 0;
+        int outlined = 0;
 
         await Parallel.ForEachAsync(
             files,
@@ -420,29 +452,73 @@ public sealed class ProjectIndexer
                     error = ex.Message;
                 }
 
-                lock (gate)
+                if (error is null)
                 {
-                    fileIndex++;
-                    if (error is null)
-                    {
-                        filesPerLanguage[language]++;
-                    }
-                    else
-                    {
-                        failures.Add(new IndexFailure(file, error));
-                    }
-                    onProgress?.Invoke(new IndexProgress(fileIndex, totalMapped, file, language, error is null, error));
+                    Interlocked.Increment(ref outlined);
                 }
+                onFile?.Invoke(file, error);
                 if (error is null && Interlocked.Increment(ref sinceCheckpoint) >= CheckpointInterval)
                 {
                     Interlocked.Exchange(ref sinceCheckpoint, 0);
                     cache.Save();
                 }
                 return ValueTask.CompletedTask;
-            });
+            }).ConfigureAwait(false);
 
         cache.Save();
-        return fileIndex;
+        return outlined;
+    }
+
+    /// <summary>
+    /// Builds the occurrence table without a language server for a project that has no
+    /// index yet (a fresh worktree): C# files get parser outlines and occurrence rows,
+    /// other languages get occurrence rows only. An existing cache with no occurrence
+    /// rows (built before 0.6.0) is backfilled from text without re-outlining.
+    /// Returns the languages whose cache was touched.
+    /// </summary>
+    internal static async Task<IReadOnlyList<Language>> IndexOccurrencesWithoutServerAsync(
+        SerenaProject project, LanguageServerManager lsManager,
+        IReadOnlyList<Language> languages, CancellationToken ct = default)
+    {
+        var sourceFiles = project.GatherSourceFiles();
+        var grouped = GroupFilesByLanguage(sourceFiles, project);
+        var indexed = new List<Language>();
+
+        foreach (var language in languages)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!grouped.TryGetValue(language, out var files) || files.Count == 0)
+            {
+                continue;
+            }
+
+            string[] absolutePaths = [.. files.Select(file => Path.GetFullPath(Path.Combine(project.Root, file)))];
+            var existing = lsManager.GetOrLoadSymbolCache(language);
+            if (existing is not null)
+            {
+                if (existing.Occurrences.Backfill(absolutePaths) > 0)
+                {
+                    existing.Save();
+                }
+                indexed.Add(language);
+                continue;
+            }
+
+            var cache = lsManager.GetOrCreateSymbolCache(language);
+            if (language == Language.CSharp)
+            {
+                await OutlineCSharpFilesAsync(
+                    files, project.Root, DefaultParallelism, cache, null, ct).ConfigureAwait(false);
+            }
+            else
+            {
+                cache.Occurrences.Backfill(absolutePaths);
+                cache.Save();
+            }
+            indexed.Add(language);
+        }
+
+        return indexed;
     }
 
     /// <summary>
